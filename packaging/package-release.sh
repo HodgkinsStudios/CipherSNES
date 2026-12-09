@@ -8,6 +8,9 @@ DESTDIR="$root" cmake --install "$build" --prefix /usr
 rm -rf "$root/usr/include" "$root/usr/lib" "$root/usr/lib64"
 rm -f "$root/usr/bin/CipherSNES-X11" "$root/usr/bin/CipherSNES-NativePicker" "$root/usr/bin/CipherSNES-GTK"
 install -m644 LICENSE "$root/usr/share/doc/ciphersnes/copyright"
+for component in ciphernes_ui ciphersms_ui; do
+  install -m644 "third_party/$component/LICENSE" "$root/usr/share/doc/ciphersnes/LICENSE-$component"
+done
 install -m644 docs/RELEASE_NOTES_v0.2.md "$root/usr/share/doc/ciphersnes/README.md"
 cat > "$root/DEBIAN/control" <<CONTROL
 Package: ciphersnes
