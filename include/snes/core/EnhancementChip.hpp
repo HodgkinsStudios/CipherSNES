@@ -78,8 +78,10 @@ private:
     void pushDspUnsigned(u16 value);
 
     bool readCx4(u32 address, u8& value) const;
-    bool writeCx4(u32 address, u8 value);
-    void executeCx4Command(u8 command);
+    bool writeCx4(u32 address, u8 value, const std::vector<u8>& rom);
+    void executeCx4Program(u8 entry, const std::vector<u8>& rom);
+    u8 cx4RomByte(const std::vector<u8>& rom, u32 address) const;
+    static u32 cx4DataRom(unsigned index);
 
     bool readSa1(u32 address, const std::vector<u8>& rom,
                  std::vector<u8>& cartridgeRam, u8& value);

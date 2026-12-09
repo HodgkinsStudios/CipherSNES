@@ -96,8 +96,11 @@ u8 Bus::readCpuRegister(u16 address) {
                 first = firstPair ? controller2_ : controller4_;
                 second = firstPair ? controller3_ : controller5_;
             }
-            const u8 data0 = first ? first->readSerial() : 0u;
-            const u8 data1 = second ? second->readSerial() : 0u;
+            // MP5 identification: with OUT0 asserted, the tap drives D0 low
+            // and D1 high, independent of the selected pad pair.
+            const bool identify = multitapPort2_ && controller2_ && controller2_->latchActive();
+            const u8 data0 = identify ? 0u : (first ? first->readSerial() : 0u);
+            const u8 data1 = identify ? 1u : (second ? second->readSerial() : 0u);
             return static_cast<u8>((openBus_ & 0xE0u) | data0 | (data1 << 1) | 0x1Cu);
         }
         case 0x4210: {
@@ -226,6 +229,13 @@ unsigned Bus::accessMasterCycles(u32 address) const {
     return 8u;
 }
 
+void Bus::idle() {
+    if (dmaBusOwned_) return;
+    ++cpuBusAccesses_; // already clocked; do not charge again at instruction end
+    clockInternalMasterCycles(6u);
+    if (scheduler_) advanceMathCycle();
+}
+
 void Bus::recordAccess(u32 address) {
     if (dmaBusOwned_) return;
     ++cpuBusAccesses_;
@@ -316,7 +326,9 @@ u8 Bus::read(u32 address) {
     }
     if (scheduler_ && isSystemBank(bank) &&
         (offset == 0x2137u || offset == 0x213Cu || offset == 0x213Du ||
-         offset == 0x4211u || offset == 0x4212u))
+         offset == 0x4016u || offset == 0x4017u ||
+         offset == 0x4211u || offset == 0x4212u ||
+         (offset >= 0x4218u && offset <= 0x421Fu)))
         scheduler_->emitTimingEvent("MMIO_READ", address, value);
     // Reads initiated at H=0/2/4 see the flag but cannot acknowledge it;
     // at H>=6, the ordinary read-to-clear rule applies. A previously
@@ -344,7 +356,7 @@ void Bus::write(u32 address, u8 value) {
     const u8 bank = static_cast<u8>(address >> 16);
     const u16 offset = static_cast<u16>(address);
     if (scheduler_ && isSystemBank(bank) &&
-        (offset == 0x4200u || offset == 0x4201u ||
+        (offset == 0x4016u || offset == 0x4200u || offset == 0x4201u ||
          (offset >= 0x4207u && offset <= 0x420Cu)))
         scheduler_->emitTimingEvent("MMIO_WRITE", address, value);
 
@@ -598,13 +610,33 @@ void Bus::stepMasterCycles(unsigned cycles) {
         while (steps-- > 0u && mathOperation_ != 0u) advanceMathCycle();
     }
     if (autoJoypadBusyMasterCycles_ != 0) {
-        if (cycles >= autoJoypadBusyMasterCycles_) {
-            autoJoypadBusyMasterCycles_ = 0;
-            autoJoypadResult_[0] = controller1_ ? controller1_->autoJoypadWord() : 0;
-            autoJoypadResult_[1] = controller2_ ? controller2_->autoJoypadWord() : 0;
-            autoJoypadResult_[2] = 0;
-            autoJoypadResult_[3] = multitapPort2_ && controller3_ ? controller3_->autoJoypadWord() : 0;
-        } else autoJoypadBusyMasterCycles_ -= cycles;
+        // The automatic reader clocks the same physical data lines as the
+        // manual reader. 16 clocks in the 4224-master-clock window; retain
+        // the existing VBlank start phase for now. The countdown determines
+        // the number of elapsed clocks, including across save/load boundaries.
+        const unsigned before = autoJoypadBusyMasterCycles_;
+        const unsigned after = cycles >= before ? 0u : before - cycles;
+        const unsigned oldEdges = (4096u - (before > 4096u ? 4096u : before)) / 256u;
+        const unsigned newEdges = (4096u - (after > 4096u ? 4096u : after)) / 256u;
+        for (unsigned edge = oldEdges; edge < newEdges; ++edge) {
+            Controller* first = controller2_;
+            Controller* second = nullptr;
+            if (multitapPort2_) {
+                const bool firstPair = (pio_ & 0x80u) != 0;
+                first = firstPair ? controller2_ : controller4_;
+                second = firstPair ? controller3_ : controller5_;
+            }
+            const bool identify = multitapPort2_ && controller2_ && controller2_->latchActive();
+            const u8 bits[4] = {
+                controller1_ ? controller1_->readSerial() : u8(0),
+                identify ? u8(0) : (first ? first->readSerial() : u8(0)),
+                0,
+                identify ? u8(1) : (second ? second->readSerial() : u8(0))
+            };
+            for (unsigned i = 0; i < 4; ++i)
+                autoJoypadResult_[i] = static_cast<u16>((autoJoypadResult_[i] << 1) | bits[i]);
+        }
+        autoJoypadBusyMasterCycles_ = after;
     }
 }
 

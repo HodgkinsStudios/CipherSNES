@@ -18,10 +18,8 @@ GdkPixbuf* loadCipherSNESBrand(int size){
     std::vector<std::filesystem::path> candidates;
     if(char* base=SDL_GetBasePath()){
         const std::filesystem::path executable=std::filesystem::u8path(base);
-        candidates.push_back(executable/"../Resources/CipherSNES_icon.png"); // macOS .app
-        candidates.push_back(executable/"../share/ciphersnes/CipherSNES_icon.png"); // Flatpak/Linux
+        candidates.push_back(executable/"../share/ciphersnes/CipherSNES_icon.png"); // native Linux install
         candidates.push_back(executable/"../assets/CipherSNES_icon.png"); // local build
-        candidates.push_back(executable/"assets/CipherSNES_icon.png"); // Windows bundle
         SDL_free(base);
     }
     candidates.emplace_back("assets/CipherSNES_icon.png");
@@ -140,7 +138,7 @@ void MainWindow::loadRom() {
         if (file) {
             std::string error;
             // GLib selects the correct per-user application data directory on
-            // Linux, Windows and macOS (including a Flatpak sandbox).
+            // Linux.
             std::filesystem::path base=std::filesystem::u8path(g_get_user_data_dir());
             base/="HodgkinsStudios/CipherSNES";
             invalidateVideoSurface();
@@ -182,9 +180,9 @@ void MainWindow::resetSystem() {
 void MainWindow::openAbout(){
     GtkWidget* dialog=gtk_about_dialog_new();
     gtk_about_dialog_set_program_name(GTK_ABOUT_DIALOG(dialog),"CipherSNES");
-    gtk_about_dialog_set_version(GTK_ABOUT_DIALOG(dialog),"0.1.0");
+    gtk_about_dialog_set_version(GTK_ABOUT_DIALOG(dialog),"0.2.0");
     gtk_about_dialog_set_comments(GTK_ABOUT_DIALOG(dialog),
-        "C++17 Super Nintendo emulator for Linux, Windows and macOS.\nCreated by HodgkinsStudios.\nHardware accuracy is still under development.");
+        "C++17 Super Nintendo emulator for Ubuntu Linux.\nCreated by HodgkinsStudios.\nHardware accuracy is still under development.");
     if(GdkPixbuf* pix=loadCipherSNESBrand(256)){
         gtk_about_dialog_set_logo(GTK_ABOUT_DIALOG(dialog),pix);
         gtk_window_set_icon(GTK_WINDOW(dialog),pix);

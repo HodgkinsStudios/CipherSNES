@@ -5,23 +5,21 @@
 # CipherSNES
 
 **Super Nintendo / Super Famicom emulator**  
-**HodgkinsStudios · C++17 · Linux · Windows · macOS**
+**HodgkinsStudios · C++17 · Ubuntu Linux · v0.2 prerelease**
 
 [![Linux CI](https://github.com/HodgkinsStudios/CipherSNES/actions/workflows/linux-ci.yml/badge.svg)](https://github.com/HodgkinsStudios/CipherSNES/actions/workflows/linux-ci.yml)
-[![Latest release](https://img.shields.io/github/v/release/HodgkinsStudios/CipherSNES?label=release)](https://github.com/HodgkinsStudios/CipherSNES/releases)
-[![Cross-platform packages](https://github.com/HodgkinsStudios/CipherSNES/actions/workflows/release-0.1.yml/badge.svg)](https://github.com/HodgkinsStudios/CipherSNES/actions/workflows/release-0.1.yml)
+[![Latest release](https://img.shields.io/github/v/release/HodgkinsStudios/CipherSNES?include_prereleases&label=release)](https://github.com/HodgkinsStudios/CipherSNES/releases)
 ![C++17](https://img.shields.io/badge/C%2B%2B-17-informational)
 [![MIT License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-[Build instructions](docs/PLATFORMS.md) · [Accuracy and compatibility](docs/ACCURACY_STATUS.md) · [Changelog](CHANGELOG.md)
+[Build instructions](docs/PLATFORMS.md) · [Diagnostic accuracy (current)](docs/ACCURACY_CURRENT.md) · [Game compatibility (current)](docs/COMPATIBILITY_CURRENT.md) · [Changelog](CHANGELOG.md)
 
 </div>
 
-> **v0.1 distribution:** Download packages from [Releases](https://github.com/HodgkinsStudios/CipherSNES/releases) when available. The v0.1 release workflow publishes only after all Linux, Windows, and macOS packaging jobs, automated smoke tests, and SHA-256 validations succeed. Automated builds do not guarantee game compatibility or testing on every end-user machine.
 
 ## About
 
-CipherSNES is a C++17 Super Nintendo / Super Famicom emulator with a reusable emulation core and desktop frontends. The existing Linux X11 frontend is retained; a GTK3/SDL2 frontend is available for Linux, Windows and macOS.
+CipherSNES is a C++17 Super Nintendo / Super Famicom emulator with a reusable emulation core and desktop frontends. The default Linux desktop frontend follows CipherSMS’s SDL2 interface, adapted for SNES hardware. The previous Linux X11 and GTK3/SDL2 frontends remain optional fallbacks.
 
 The emulator is under active development; current code must not be interpreted as complete cycle-accurate SNES hardware emulation.
 
@@ -35,31 +33,20 @@ The emulator is under active development; current code must not be interpreted a
 - Persistence: user-local save data and emulator settings
 - Additional hardware: selected enhancement-chip functionality under development
 
-Features have differing degrees of completeness; see [the accuracy report](docs/ACCURACY_STATUS.md) for evidence and limitations.
+Features have differing degrees of completeness; see [the current accuracy report](docs/ACCURACY_CURRENT.md) for evidence and limitations.
 
-## Platform support for v0.1
+## Platform support
 
-| Platform | Frontend | Planned GitHub Actions artifact |
-| --- | --- | --- |
-| Linux x86_64 | X11 / XWayland | AppImage |
-| Linux x86_64 | GTK3 / SDL2 | Flatpak |
-| Windows x64 | GTK3 / SDL2 | ZIP with runtime libraries |
-| macOS Apple Silicon | GTK3 / SDL2 | `.app` ZIP (ARM64) |
-| macOS Intel | GTK3 / SDL2 | `.app` ZIP (x86_64) |
-
-The same new CipherSNES artwork is used in the README, both frontends' About windows, desktop/window icons, Windows executable resource and macOS app bundle. The previous logo is no longer part of the project.
-
-The **Actions → 0.1 release packages** workflow builds per-platform archives and a combined ZIP. A successful run automatically publishes those files to the [v0.1 GitHub Release](https://github.com/HodgkinsStudios/CipherSNES/releases/tag/v0.1); a failing run cannot publish. Inspect CI logs and perform manual end-user testing before treating a platform as fully verified.
+Native Ubuntu Linux is the development target. The CipherSMS-style SDL2 desktop is the default frontend; legacy X11 and GTK3/SDL2 launchers remain optional. Native desktop metadata and the approved PNG/PPM branding are retained.
 
 ## Build from source
 
-You will need CMake 3.20 or newer and a C++17 compiler. Linux defaults to the original X11 frontend:
+You will need CMake 3.20 or newer and a C++17 compiler. Linux defaults to the new SDL2 desktop frontend:
 
 ```bash
 sudo apt update
-sudo apt install build-essential cmake pkg-config libarchive-dev libx11-dev
-git clone https://github.com/HodgkinsStudios/CipherSNES.git
-cd CipherSNES
+sudo apt install build-essential cmake pkg-config libarchive-dev libsdl2-2.0-0 libgtk-3-0t64
+# Run the following from the extracted source directory.
 cmake -S . -B build-cmake -DCMAKE_BUILD_TYPE=Release
 cmake --build build-cmake --parallel 2
 ctest --test-dir build-cmake --output-on-failure
@@ -75,27 +62,30 @@ cmake --build build-gtk --parallel 2
 ./build-gtk/CipherSNES-GTK
 ```
 
-For MSYS2/Windows, Homebrew/macOS, AppImage and Flatpak instructions see [Building and packaging](docs/PLATFORMS.md).
+See [native Ubuntu build instructions](docs/PLATFORMS.md).
 
 ## Controls
 
-**X11:** File → Load ROM; Config → Controller; View → Fullscreen. `Ctrl+O` open, `F5` reset, `F9` pause, `F11` fullscreen and `Esc` return to windowed mode.
+**Desktop:** File → Load ROM; Configure → Controller; Configure → display and speed; System → save states and pause; Record → PNG/AVI; Audio → eight DSP voices; TAS → input movies; Cheats → SNES Game Genie/PAR; Help → About. Defaults: `Ctrl+O` open, `Ctrl+Q` quit, `F2` reset, `P` pause, `F5` save, `F8` load, `F6` next slot, `F9` screenshot, `F10` record, `F12` stop recording, `F11` fullscreen, `R` rewind (enable first), `T` fast forward. Controller/hotkey remaps are persistent. See [desktop feature guide](docs/UI_UPGRADE_CP010.md) for limitations and tests.
 
-**GTK3/SDL2:** File → Load SNES ROM / Reset / Quit; Config → Controller; Help → About CipherSNES. The GTK frontend currently does not replicate every X11-only menu and shortcut.
+## Status and verification — v0.2 prerelease
 
-## Status and verification
+| Suite | PASS | FAIL | UNVERIFIED | Total |
+|---|---:|---:|---:|---:|
+| [Diagnostic accuracy](docs/ACCURACY_CURRENT.md) | 122 | 31 | 66 | 219 |
+| [Game compatibility](docs/COMPATIBILITY_CURRENT.md) | 778 | 2 | 206 | 986 |
 
-- CMake includes a synthetic cartridge ROM/ZIP smoke test via `ctest`.
-- Cross-platform build workflows are included for Windows x64, both macOS architectures, Linux AppImage and Flatpak.
-- Final GitHub Actions results, native launcher checks and package testing for this v0.1 candidate **are pending**.
-- Historical test results are documented separately and must not be construed as a current full accuracy result.
+Game PASS means a recognizable title screen, menu or equivalent, not full playability. The current reports carry forward earlier verdicts and incorporate targeted retests through CP014; they are not a fresh full sweep on v0.2. Six synthetic CTest regressions cover loading, desktop helpers, CPU timing, CX4, controller polling and the experimental uPD96050. F1 ROC II still requires ST010 firmware/integration; NFL Quarterback Club (Beta) still displays a device error. Cycle accuracy, some graphics and audio behavior, and real-device desktop verification remain incomplete.
+
+Frozen [diagnostic](docs/ACCURACY_STATUS.md) and [game](docs/COMPATIBILITY_STATUS.md) baselines remain historical comparators. No ROMs or firmware are included.
 
 ## Documentation
 
 - [Platform builds and packaging](docs/PLATFORMS.md)
-- [Developer guide](docs/DEVELOPER_GUIDE.md)
-- [Accuracy and compatibility](docs/ACCURACY_STATUS.md)
-- [Changelog](CHANGELOG.md)
+- [Developer guide](docs/DEVELOPER_GUIDE.md) · [Desktop UI upgrade](docs/UI_UPGRADE_CP010.md)
+- [Diagnostic accuracy (current)](docs/ACCURACY_CURRENT.md) · [Game compatibility (current)](docs/COMPATIBILITY_CURRENT.md)
+- [Frozen diagnostic baseline](docs/ACCURACY_STATUS.md) · [Frozen game baseline](docs/COMPATIBILITY_STATUS.md)
+- [Changelog](CHANGELOG.md) · [Release notes](docs/RELEASE_NOTES_v0.2.md) · [Evidence policy](docs/RELEASE_EVIDENCE.md)
 - [Contributing](CONTRIBUTING.md)
 
 ## License and legal notice
@@ -104,4 +94,4 @@ CipherSNES is an independent, open-source project and is not affiliated with or 
 
 <div align="center"><sub>HodgkinsStudios · CipherSNES</sub></div>
 
-Release maintainers: use the [v0.1 release checklist](docs/RELEASE_CHECKLIST.md) before publishing new binaries.
+Release maintainers: use the [native Linux checklist](docs/RELEASE_CHECKLIST.md) before publishing new binaries.

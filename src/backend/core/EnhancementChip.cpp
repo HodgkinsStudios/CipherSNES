@@ -506,38 +506,136 @@ bool EnhancementChip::readCx4(u32 address, u8& value) const {
     return true;
 }
 
-void EnhancementChip::executeCx4Command(u8 command) {
-    const s32 x=sign24(read24(cx4Ram_,0x1F80u));
-    const s32 y=sign24(read24(cx4Ram_,0x1F83u));
-    switch(command) {
-        case 0x05: // proportional wireframe vector
-        case 0x0D: {
-            const double length=std::sqrt(static_cast<double>(x)*x+static_cast<double>(y)*y);
-            const s32 desired=static_cast<s16>(read16(cx4Ram_,0x1F86u));
-            if(length>0.0){ write24(cx4Ram_,0x1F80u,static_cast<u32>(static_cast<s32>(x*desired/length))); write24(cx4Ram_,0x1F83u,static_cast<u32>(static_cast<s32>(y*desired/length))); }
-            break;
+// HG51B169 instruction execution. Program words are fetched from the cartridge
+// rather than identifying a game or treating the entry PC as a command ID.
+// Execution and DMA are currently synchronous: cache timing and bus arbitration
+// are not yet modeled. Internal registers occupy the unused backing bytes of
+// the $7000 RAM mirror, keeping the existing serialized vector size unchanged.
+u8 EnhancementChip::cx4RomByte(const std::vector<u8>& rom, u32 address) const {
+    if (rom.empty()) return 0;
+    const std::size_t linear = ((address & 0x3f0000u) >> 1) | (address & 0x7fffu);
+    return rom[mirror(linear, rom.size())];
+}
+
+u32 EnhancementChip::cx4DataRom(unsigned index) {
+    // Mathematical reconstruction of the chip's 1024 unsigned 24-bit words.
+    // No dumped firmware is embedded. See docs/CP012_CX4.md for provenance.
+    static const auto table = [] {
+        std::vector<u32> t(1024);
+        const long double pi = std::acos(-1.0L);
+        for (unsigned i = 0; i < 256; ++i) {
+            t[i] = i ? 0x800000u / i : 0xffffffu;
+            t[0x100+i] = static_cast<u32>(0x100000u * std::sqrt(static_cast<long double>(i)));
         }
-        case 0x10: case 0x13: {
-            const double angle=static_cast<double>(read16(cx4Ram_,0x1F80u)&0x1FFu)*2.0*Pi/512.0;
-            const s32 radius=static_cast<s16>(read16(cx4Ram_,0x1F83u));
-            write24(cx4Ram_,0x1F86u,static_cast<u32>(static_cast<s32>(std::cos(angle)*radius)));
-            write24(cx4Ram_,0x1F89u,static_cast<u32>(static_cast<s32>(std::sin(angle)*radius)));
-            break;
+        for (unsigned i = 0; i < 128; ++i) {
+            const long double a = pi * i / 256.0L;
+            t[0x200+i] = static_cast<u32>(0x1000000u * std::sin(a));
+            t[0x280+i] = static_cast<u32>(0x800000u * std::asin(i/128.0L) / (pi/2));
+            t[0x300+i] = static_cast<u32>(0x10000u * std::tan(a));
+            t[0x380+i] = std::min(0xffffffu, static_cast<u32>(0x1000000u * std::cos(a)));
         }
-        case 0x15: write16(cx4Ram_,0x1F80u,static_cast<u16>(std::sqrt(static_cast<double>(x)*x+static_cast<double>(y)*y))); break;
-        case 0x1F: {
-            double a=std::atan2(static_cast<double>(y),static_cast<double>(x)); if(a<0)a+=2.0*Pi;
-            write16(cx4Ram_,0x1F86u,static_cast<u16>(a*512.0/(2.0*Pi))&0x1FFu); break;
+        return t;
+    }();
+    return table[index & 1023u];
+}
+
+void EnhancementChip::executeCx4Program(u8 entry, const std::vector<u8>& rom) {
+    constexpr u32 mask = 0xffffffu;
+    // Storage in the invisible backing area of the mirrored RAM; the stack is
+    // local because this initial implementation always runs to STOP or fault.
+    constexpr unsigned internal = 0x1000u;
+    u32 a=read24(cx4Ram_,internal), mh=read24(cx4Ram_,internal+3), ml=read24(cx4Ram_,internal+6);
+    u32 ext=read24(cx4Ram_,internal+9), data=read24(cx4Ram_,internal+12), ram=read24(cx4Ram_,internal+15);
+    u32 ptr=read24(cx4Ram_,internal+18), rp=read24(cx4Ram_,internal+21);
+    unsigned page=read16(cx4Ram_,0x1f4d)&0x7fffu, pc=entry, p=read16(cx4Ram_,internal+24)&0x7fffu;
+    bool n=cx4Ram_[internal+26]&1, z=cx4Ram_[internal+26]&2, c=cx4Ram_[internal+26]&4, v=cx4Ram_[internal+26]&8;
+    unsigned stack[8]={}, sp=0;
+    const u32 base=read24(cx4Ram_,0x1f49);
+    const u32 constants[]={0,0xffffff,0x00ff00,0xff0000,0x00ffff,0xffff00,0x800000,0x7fffff,
+                           0x008000,0x007fff,0xff7fff,0xffff7f,0x010000,0xfeffff,0x000100,0x00feff};
+    auto get=[&](unsigned r)->u32 {
+        r&=127;
+        if(r>=0x50&&r<0x60)return constants[r-0x50];
+        if(r>=0x60)return read24(cx4Ram_,0x1f80+3*(r&15));
+        switch(r){case 0:return a;case 1:return mh;case 2:return ml;case 3:return ext;
+            case 8:return data;case 12:return ram;case 0x13:return ptr;case 0x1c:return rp;
+            case 0x2e:return cx4RomByte(rom,ptr);default:return 0;}
+    };
+    auto set=[&](unsigned r,u32 value){
+        r&=127;value&=mask;
+        if(r>=0x60){write24(cx4Ram_,0x1f80+3*(r&15),value);return;}
+        switch(r){case 0:a=value;break;case 1:mh=value;break;case 2:ml=value;break;
+            case 3:ext=value;break;case 8:data=value;break;case 12:ram=value;break;
+            case 0x13:ptr=value;break;case 0x1c:rp=value;break;default:break;}
+    };
+    auto nz=[&](u32 result){n=(result&0x800000)!=0;z=(result&mask)==0;};
+    auto alu=[&](u32 lhs,u32 rhs,bool sub,bool store){
+        lhs&=mask;rhs&=mask;
+        const u32 res=(sub?lhs-rhs:lhs+rhs)&mask;
+        c=sub?lhs>=rhs:lhs+rhs>mask;
+        v=((lhs^res)&(sub?(lhs^rhs):~(lhs^rhs))&0x800000)!=0;
+        nz(res);if(store)a=res;
+    };
+    auto ramIndex=[](u32 x){x&=0xfff;return x>=0xc00?x-0x400:x;};
+    bool stopped=false, fault=false;
+    unsigned count=0;
+    for(;count<1000000u&&!stopped&&!fault;++count){
+        const u32 addr=(base+2*(page*256u+pc))&mask;
+        const unsigned word=cx4RomByte(rom,addr)|(unsigned(cx4RomByte(rom,(addr+1)&mask))<<8);
+        pc=(pc+1)&255;
+        const unsigned op=word>>10, mid=(word>>8)&3, arg=word&255;
+        const unsigned shifts[]={0,1,8,16};
+        const u32 shifted=(a<<shifts[mid])&mask;
+        // Decode operands lazily: external bus reads must not happen for immediate opcodes.
+        auto operand=[&](){return (op&1)?u32(arg):get(arg);};
+        switch(op){
+        case 0: case 7: break; // NOP / wait for external bus (synchronous)
+        case 2:case 3:case 4:case 5:case 6:case 10:case 11:case 12:case 13:case 14:{
+            const unsigned cond=op&7;
+            if(cond==2||(cond==3&&z)||(cond==4&&c)||(cond==5&&n)||(cond==6&&v)){
+                if(op>=10){stack[sp&7]=(page<<8)|pc;++sp;}
+                if(mid&1)page=p;pc=arg;
+            }break;}
+        case 9:{const bool flag=mid==0?v:mid==1?c:mid==2?z:n;if(flag==bool(arg&1))pc=(pc+1)&255;break;}
+        case 15: if(!sp){fault=true;break;}--sp;page=stack[sp&7]>>8;pc=stack[sp&7]&255;break;
+        case 16:ptr=(ptr+1)&mask;break;
+        case 18:case 19:alu(operand(),shifted,true,false);break;
+        case 20:case 21:alu(shifted,operand(),true,false);break;
+        case 22:if(mid==1)a=static_cast<u32>(static_cast<s32>(static_cast<int8_t>(a)))&mask;
+                else if(mid==2)a=static_cast<u32>(static_cast<s32>(static_cast<s16>(a)))&mask;
+                nz(a);break;
+        case 24:case 25:{u32 x=operand();if(mid==0)a=x;else if(mid==1)ext=x;else if(mid==3)p=x&0x7fff;else fault=true;break;}
+        case 26:case 27:{if(mid>=3){fault=true;break;}unsigned i=ramIndex(op==26?get(arg):rp+arg);unsigned sh=mid*8;ram=(ram&~(255u<<sh))|(u32(cx4Ram_[i])<<sh);break;}
+        case 28:case 29:data=cx4DataRom(op==28?get(arg):((mid<<8)|arg));break;
+        case 30:case 31:{u32 x=operand()&255;if(mid&1)p=(p&255)|((x&127)<<8);else p=(p&0x7f00)|x;break;}
+        case 32:case 33:alu(shifted,operand(),false,true);break;
+        case 34:case 35:alu(operand(),shifted,true,true);break;
+        case 36:case 37:alu(shifted,operand(),true,true);break;
+        case 38:case 39:{const u64 product=static_cast<u64>(static_cast<s64>(sign24(a))*sign24(operand()));ml=product&mask;mh=(product>>24)&mask;break;}
+        case 42:case 43:a=shifted^operand();nz(a);break;
+        case 44:case 45:a=shifted&operand();nz(a);break;
+        case 46:case 47:a=shifted|operand();nz(a);break;
+        case 48:case 49:{unsigned s=operand()&31;a=s>=24?0:a>>s;nz(a);break;}
+        case 50:case 51:{unsigned s=operand()&31;a=static_cast<u32>(sign24(a)>>s)&mask;nz(a);break;}
+        case 52:case 53:{unsigned s=(operand()&31)%24;if(s)a=((a>>s)|(a<<(24-s)))&mask;nz(a);break;}
+        case 54:case 55:{unsigned s=operand()&31;a=s>=24?0:(a<<s)&mask;nz(a);break;}
+        case 56:set(arg,a);break;
+        case 58:case 59:{if(mid>=3){fault=true;break;}unsigned i=ramIndex(op==58?get(arg):rp+arg);cx4Ram_[i]=static_cast<u8>(ram>>(mid*8));break;}
+        case 60:{u32 x=get(arg);set(arg,a);a=x;break;}
+        case 63:stopped=true;break;
+        default:fault=true;break;
         }
-        case 0x25: write48(cx4Ram_,0x1F80u,static_cast<s64>(x)*y); break;
-        case 0x40: { u16 sum=0; for(unsigned i=0;i<0x800u;++i) sum=static_cast<u16>(sum+cx4Ram_[i]); write16(cx4Ram_,0x1F80u,sum); break; }
-        case 0x54: write48(cx4Ram_,0x1F80u,static_cast<s64>(x)*x); break;
-        default: break;
     }
+    write24(cx4Ram_,internal,a);write24(cx4Ram_,internal+3,mh);write24(cx4Ram_,internal+6,ml);
+    write24(cx4Ram_,internal+9,ext);write24(cx4Ram_,internal+12,data);write24(cx4Ram_,internal+15,ram);
+    write24(cx4Ram_,internal+18,ptr);write24(cx4Ram_,internal+21,rp);write16(cx4Ram_,internal+24,static_cast<u16>(p));
+    cx4Ram_[internal+26]=u8(n|(z<<1)|(c<<2)|(v<<3));
+    // An unknown instruction or exhausted budget is not successful completion.
+    cx4Ram_[0x1f5e]=stopped?0:0x40;
     ++operations_;
 }
 
-bool EnhancementChip::writeCx4(u32 address, u8 value) {
+bool EnhancementChip::writeCx4(u32 address, u8 value, const std::vector<u8>& rom) {
     const u8 bank = static_cast<u8>(address >> 16);
     const u16 off = static_cast<u16>(address);
     if (!((bank <= 0x3Fu || (bank >= 0x80u && bank <= 0xBFu)) &&
@@ -557,7 +655,18 @@ bool EnhancementChip::writeCx4(u32 address, u8 value) {
     if (off == 0x7F50u) value &= 0x77u;
     if (off == 0x7F51u || off == 0x7F52u) value &= 0x01u;
     cx4Ram_[index] = value;
-    if (index == 0x1F4Fu) executeCx4Command(value);
+    if (index == 0x1F4Fu) executeCx4Program(value, rom);
+    if (index == 0x1F47u) {
+        const u32 source=read24(cx4Ram_,0x1f40), dest=read24(cx4Ram_,0x1f45);
+        const unsigned size=read16(cx4Ram_,0x1f43);
+        // Cartridge ROM -> chip RAM, including its CPU-visible mirror.
+        for(unsigned i=0;i<size;++i){
+            const unsigned off=(dest+i)&0xffff;
+            if(off>=0x6000&&off<0x6c00)cx4Ram_[off-0x6000]=cx4RomByte(rom,source+i);
+            else if(off>=0x7000&&off<0x7c00)cx4Ram_[off-0x7000]=cx4RomByte(rom,source+i);
+        }
+        ++operations_;
+    }
     return true;
 }
 
@@ -1658,7 +1767,7 @@ bool EnhancementChip::read(u32 address,const std::vector<u8>& rom,std::vector<u8
     switch(kind_){case DSP:if(isDspPort(address)){if(dspOutput_.empty())value=0xFFu;else{value=dspOutput_.front();dspOutput_.pop_front();}return true;}break;case CX4:return readCx4(address,value);case SA1:return readSa1(address,rom,cartridgeRam,value);case SuperFX:return readSuperFx(address,rom,cartridgeRam,value);case SDD1:return readSdd1(address,rom,value);case SPC7110:case SPC7110RTC:return readSpc7110(address,rom,cartridgeRam,value);default:break;}return false;}
 
 bool EnhancementChip::write(u32 address,u8 value,const std::vector<u8>& rom,std::vector<u8>& cartridgeRam,bool& ramDirty){
-    switch(kind_){case DSP:if(isDspPort(address)){if(dspExpected_==0u){dspCommand_=value;dspStage_=0u;dspExpected_=dspExpectedBytes(value);dspInput_.clear();if(dspExpected_==0u){executeDspCommand();dspExpected_=0u;}}else{dspInput_.push_back(value);if(dspInput_.size()>=dspExpected_){const bool complete=executeDspCommand();dspInput_.clear();if(complete){dspExpected_=0u;dspStage_=0u;}}}return true;}break;case CX4:return writeCx4(address,value);case SA1:return writeSa1(address,value,rom,cartridgeRam,ramDirty);case SuperFX:return writeSuperFx(address,value,cartridgeRam,ramDirty);case SDD1:return writeSdd1(address,value);case SPC7110:case SPC7110RTC:return writeSpc7110(address,value,rom,cartridgeRam,ramDirty);default:break;}return false;}
+    switch(kind_){case DSP:if(isDspPort(address)){if(dspExpected_==0u){dspCommand_=value;dspStage_=0u;dspExpected_=dspExpectedBytes(value);dspInput_.clear();if(dspExpected_==0u){executeDspCommand();dspExpected_=0u;}}else{dspInput_.push_back(value);if(dspInput_.size()>=dspExpected_){const bool complete=executeDspCommand();dspInput_.clear();if(complete){dspExpected_=0u;dspStage_=0u;}}}return true;}break;case CX4:return writeCx4(address,value,rom);case SA1:return writeSa1(address,value,rom,cartridgeRam,ramDirty);case SuperFX:return writeSuperFx(address,value,cartridgeRam,ramDirty);case SDD1:return writeSdd1(address,value);case SPC7110:case SPC7110RTC:return writeSpc7110(address,value,rom,cartridgeRam,ramDirty);default:break;}return false;}
 
 void EnhancementChip::beginDma(unsigned channel,u32 sourceAddress,unsigned length){
     if(kind_!=SDD1||channel>=8u)return;
@@ -1713,7 +1822,7 @@ bool EnhancementChip::irqPending() const {
     if(kind_==SuperFX)return (superFxStatus_&0x8000u)!=0u&&(superFxConfig_&0x80u)==0u;
     return false;
 }
-const char* EnhancementChip::implementationStatus() const {switch(kind_){case None:return "standard cartridge";case DSP:return "DSP command processor (common DSP-1 math and complete DSP-2 bitmap protocol; DSP-3/4 remain partial)";case CX4:return "CX4 RAM and math/geometry commands";case SA1:return "SA-1 secondary 65C816, mapping, shared RAM, interrupts, normal/CC2 DMA, arithmetic and timers; exact arbitration and CC1 remain experimental";case SuperFX:return "Super FX documented opcode families, pipelined branches/jumps, RAM/cache and pixel paths; exact bus/cache timing remains experimental";case SDD1:return "S-DD1 streaming decompressor, DMA interception and bank mapping; validated with Street Fighter Alpha 2 and Star Ocean boot sequences";case SPC7110:return "SPC7110 three-mode byte-exact decompressor, data ports, mapping and arithmetic; commercial diagnostics pass";case SPC7110RTC:return "SPC7110 three-mode byte-exact decompressor, data ports, mapping, arithmetic and persistent RTC-4513 protocol; Tengai diagnostic passes";default:return "unknown";}}
+const char* EnhancementChip::implementationStatus() const {switch(kind_){case None:return "standard cartridge";case DSP:return "DSP command processor (common DSP-1 math and complete DSP-2 bitmap protocol; DSP-3/4 remain partial)";case CX4:return "CX4 cartridge-program interpreter and data ROM; cache, bus timing and complete opcode semantics experimental";case SA1:return "SA-1 secondary 65C816, mapping, shared RAM, interrupts, normal/CC2 DMA, arithmetic and timers; exact arbitration and CC1 remain experimental";case SuperFX:return "Super FX documented opcode families, pipelined branches/jumps, RAM/cache and pixel paths; exact bus/cache timing remains experimental";case SDD1:return "S-DD1 streaming decompressor, DMA interception and bank mapping; validated with Street Fighter Alpha 2 and Star Ocean boot sequences";case SPC7110:return "SPC7110 three-mode byte-exact decompressor, data ports, mapping and arithmetic; commercial diagnostics pass";case SPC7110RTC:return "SPC7110 three-mode byte-exact decompressor, data ports, mapping, arithmetic and persistent RTC-4513 protocol; Tengai diagnostic passes";default:return "unknown";}}
 
 unsigned EnhancementChip::secondaryCpuTraceCount() const {
     return kind_ == SA1 ? sa1Cpu_.recentInstructionTraceCount() : 0u;

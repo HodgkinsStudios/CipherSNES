@@ -27,7 +27,8 @@ build/.compiler-config: FORCE
 	@if ! cmp -s $@.tmp $@; then mv $@.tmp $@; else rm -f $@.tmp; fi
 
 all: launcher
-launcher launcher-x11: bin/CipherSNES bin/CipherSNES-NativePicker
+launcher: bin/CipherSNES
+launcher-x11: bin/CipherSNES-X11 bin/CipherSNES-NativePicker
 core: $(LIBRARY) $(SHARED)
 shared: $(SHARED)
 
@@ -43,7 +44,11 @@ $(SHARED): $(CORE_OBJECTS)
 	@mkdir -p lib
 	$(CXX) -shared -Wl,-soname,libCipherSNESCore.so $(CXXFLAGS) $^ -o $@ $(ARCHIVE_LIBS)
 
-bin/CipherSNES: src/frontend_x11.cpp $(LIBRARY) build/.compiler-config
+bin/CipherSNES: src/desktop/main.cpp $(wildcard src/desktop/*.hpp src/desktop/*.h) $(LIBRARY) build/.compiler-config
+	@mkdir -p bin
+	$(CXX) $(CXXFLAGS) $(WARN) $(INCLUDES) $< $(LIBRARY) -o $@ -ldl $(ARCHIVE_LIBS)
+
+bin/CipherSNES-X11: src/frontend_x11.cpp $(LIBRARY) build/.compiler-config
 	@mkdir -p bin
 	$(CXX) $(CXXFLAGS) $(WARN) $(INCLUDES) $< $(LIBRARY) -o $@ -lX11 -ldl $(ARCHIVE_LIBS)
 

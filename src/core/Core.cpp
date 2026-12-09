@@ -3,6 +3,7 @@
 // Only the stable public CipherSNES API is exposed to the launcher.
 #include <CipherSNES/Core.hpp>
 #include <snes/core/System.hpp>
+#include <snes/util/Sha256.hpp>
 #include <archive.h>
 #include <archive_entry.h>
 #include <algorithm>
@@ -14,12 +15,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
-#if defined(_WIN32)
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#else
 #include <unistd.h>
-#endif
 namespace fs = std::filesystem;
 namespace snes {
 namespace {
@@ -59,17 +55,7 @@ bool extractZip(const std::string& path,TempRom& temp,std::string& error){
             error="ZIP ROM exceeds the 128 MiB safety limit";break;
         }
         // Use the host temporary directory, not a hard-coded Unix /tmp path.
-        // Both APIs create a unique file atomically, before decompression.
-#if defined(_WIN32)
-        char directory[MAX_PATH + 1]{};
-        char temporary[MAX_PATH + 1]{};
-        const DWORD length = GetTempPathA(MAX_PATH, directory);
-        if(length == 0 || length >= MAX_PATH ||
-           !GetTempFileNameA(directory, "CSN", 0, temporary)) {
-            error="Unable to create temporary ROM";break;
-        }
-        temp.path=temporary;
-#else
+        // mkstemp creates a unique file atomically, before decompression.
         std::error_code ec;
         const auto directory=fs::temp_directory_path(ec);
         if(ec){error="Unable to locate temporary directory";break;}
@@ -80,7 +66,6 @@ bool extractZip(const std::string& path,TempRom& temp,std::string& error){
         if(fd<0){error="Unable to create temporary ROM";break;}
         temp.path=temporary.data();
         close(fd);
-#endif
         std::ofstream out(temp.path,std::ios::binary|std::ios::trunc);
         if(!out){error="Unable to write temporary ROM";break;}
         std::size_t total=0;
@@ -163,13 +148,54 @@ CoreCartridgeInfo Core::cartridgeInfo() const{
     const auto& c=impl_->system.cartridge();
     if(!c.loaded())return {};
     const auto& header=c.header();
-    return {header.title,coreMappingName(header.mapping),c.rom().size(),c.sram().size(),
+    return {header.title, std::string(coreMappingName(header.mapping)) + (header.inferredMapping ? " (INFERRED)" : ""),c.rom().size(),c.sram().size(),
         c.resetVector(),header.checksumPairValid,c.hadCopierHeader()};
 }
 void Core::setButton(unsigned port,SnesButton button,bool pressed){
     if(port<2 && static_cast<unsigned>(button)<buttonCount)
        impl_->system.setControllerButton(port,static_cast<Controller::Button>(button),pressed);
 }
+void Core::setDevice(unsigned port, Device device){
+    if(port<2 && static_cast<unsigned>(device)<=4 && impl_->system.controller(port).device()!=static_cast<Controller::Device>(device))impl_->system.setControllerDevice(port,static_cast<Controller::Device>(device));
+}
+void Core::mouse(unsigned port,int dx,int dy,bool left,bool right){
+    if(port>=2)return;
+    impl_->system.moveMouse(port,dx,dy);
+    impl_->system.setMouseButton(port,Controller::MouseLeft,left);
+    impl_->system.setMouseButton(port,Controller::MouseRight,right);
+}
+void Core::lightGun(unsigned port,int x,int y,bool offscreen,bool trigger,bool auxiliary,bool start){
+    if(port>=2)return;
+    impl_->system.setLightGunAim(port,0,x,y,offscreen);
+    impl_->system.setLightGunButton(port,Controller::GunTrigger1,trigger);
+    impl_->system.setLightGunButton(port,Controller::GunAuxiliary1,auxiliary);
+    impl_->system.setLightGunButton(port,Controller::GunPauseOrStart1,start);
+}
+void Core::setVoiceMask(std::uint8_t mask){impl_->system.apu().dsp().setVoiceOutputMask(mask);}
+void Core::setReadPatches(const std::vector<ReadPatch>& patches){
+    std::vector<Bus::ReadOverride> overrides;overrides.reserve(patches.size());
+    for(const auto& p:patches)if(p.address<=0xffffffu)overrides.emplace_back(p.address,p.value);
+    impl_->system.bus().setReadOverrides(overrides);
+}
+bool Core::writeWramCheat(std::uint32_t address,std::uint8_t value){
+    if(!loaded()||address<0x7e0000u||address>=0x800000u)return false;
+    impl_->system.memory().writeWRAM(address-0x7e0000u,value);return true;
+}
+std::string Core::romSha256()const{return loaded()?Sha256::digest(impl_->system.cartridge().rom()):std::string{};}
+bool Core::snapshot(std::vector<std::uint8_t>& bytes,std::string& error)const{return loaded()&&impl_->system.saveStateToMemory(bytes,error);}
+bool Core::restore(const std::vector<std::uint8_t>& bytes,std::string& error){
+    // Loading a structurally invalid state can fail after reading some fields.
+    // Preserve the running session using the existing trusted transient format.
+    if(!loaded()){error="Load a ROM first";return false;}
+    std::vector<std::uint8_t> backup;
+    if(!impl_->system.saveTransientStateToMemory(backup,error))return false;
+    if(impl_->system.loadStateFromMemory(bytes,error))return true;
+    std::string rollback;
+    if(!impl_->system.loadTransientStateFromMemory(backup,rollback))error += "; rollback failed: "+rollback;
+    return false;
+}
+bool Core::transientSnapshot(std::vector<std::uint8_t>& bytes,std::string& error)const{return loaded()&&impl_->system.saveTransientStateToMemory(bytes,error);}
+bool Core::transientRestore(const std::vector<std::uint8_t>& bytes,std::string& error){return loaded()&&impl_->system.loadTransientStateFromMemory(bytes,error);}
 std::size_t Core::runFrame(std::size_t budget){
     return runFrame(budget, true);
 }

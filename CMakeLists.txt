@@ -1,17 +1,17 @@
 cmake_minimum_required(VERSION 3.20)
-project(CipherSNES VERSION 0.1.0 LANGUAGES CXX)
+project(CipherSNES VERSION 0.2.0 LANGUAGES CXX)
 include(GNUInstallDirs)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-option(CIPHERSNES_BUILD_GTK "Build cross-platform GTK3/SDL2 launcher" OFF)
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    option(CIPHERSNES_BUILD_X11 "Build existing Linux X11 launcher" ON)
-else()
-    option(CIPHERSNES_BUILD_X11 "Build existing Linux X11 launcher" OFF)
+if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    message(FATAL_ERROR "CipherSNES NEXT supports native Linux (Ubuntu) only")
 endif()
+option(CIPHERSNES_BUILD_GTK "Build Linux GTK3/SDL2 launcher" OFF)
+option(CIPHERSNES_BUILD_DESKTOP "Build CipherSMS-style native Linux desktop" ON)
+option(CIPHERSNES_BUILD_X11 "Build legacy Linux X11 launcher" OFF)
 option(CIPHERSNES_BUILD_SHARED "Build shared core in addition to static core" OFF)
 
 find_package(LibArchive REQUIRED)
@@ -36,17 +36,20 @@ if(CIPHERSNES_BUILD_SHARED)
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
 
+if(CIPHERSNES_BUILD_DESKTOP)
+    add_executable(CipherSNES src/desktop/main.cpp)
+    target_link_libraries(CipherSNES PRIVATE CipherSNESCore ${CMAKE_DL_LIBS})
+    install(TARGETS CipherSNES RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif()
+
 if(CIPHERSNES_BUILD_X11)
-    if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
-        message(FATAL_ERROR "The X11 frontend is supported only on Linux; enable CIPHERSNES_BUILD_GTK instead")
-    endif()
     find_package(X11 REQUIRED)
-    add_executable(CipherSNES src/frontend_x11.cpp)
-    target_include_directories(CipherSNES PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
-    target_link_libraries(CipherSNES PRIVATE CipherSNESCore X11::X11 ${CMAKE_DL_LIBS})
+    add_executable(CipherSNES-X11 src/frontend_x11.cpp)
+    target_include_directories(CipherSNES-X11 PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+    target_link_libraries(CipherSNES-X11 PRIVATE CipherSNESCore X11::X11 ${CMAKE_DL_LIBS})
     add_executable(CipherSNES-NativePicker src/frontend_native_picker.cpp)
     target_link_libraries(CipherSNES-NativePicker PRIVATE ${CMAKE_DL_LIBS})
-    install(TARGETS CipherSNES CipherSNES-NativePicker RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    install(TARGETS CipherSNES-X11 CipherSNES-NativePicker RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
 
 if(CIPHERSNES_BUILD_GTK)
@@ -57,25 +60,7 @@ if(CIPHERSNES_BUILD_GTK)
     add_executable(CipherSNES-GTK ${GTK_SOURCES})
     target_include_directories(CipherSNES-GTK PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
     target_link_libraries(CipherSNES-GTK PRIVATE CipherSNESCore PkgConfig::GTK3 PkgConfig::SDL2)
-    if(WIN32)
-        # Explorer, taskbar and executable-file icons (GTK window icon set at runtime).
-        enable_language(RC)
-        target_include_directories(CipherSNES-GTK PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/assets")
-        target_sources(CipherSNES-GTK PRIVATE assets/CipherSNES.rc)
-    endif()
-    if(APPLE)
-        set_target_properties(CipherSNES-GTK PROPERTIES MACOSX_BUNDLE TRUE
-            MACOSX_BUNDLE_BUNDLE_NAME "CipherSNES"
-            MACOSX_BUNDLE_GUI_IDENTIFIER "io.github.HodgkinsStudios.CipherSNES"
-            MACOSX_BUNDLE_ICON_FILE "CipherSNES.icns"
-            MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
-            MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}")
-        install(TARGETS CipherSNES-GTK BUNDLE DESTINATION .)
-        install(FILES assets/CipherSNES_icon.png assets/CipherSNES.icns
-            DESTINATION "CipherSNES-GTK.app/Contents/Resources")
-    else()
-        install(TARGETS CipherSNES-GTK RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-    endif()
+    install(TARGETS CipherSNES-GTK RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
 
 install(TARGETS CipherSNESCore ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
@@ -90,11 +75,44 @@ install(FILES packaging/io.github.HodgkinsStudios.CipherSNES.desktop
 install(FILES packaging/io.github.HodgkinsStudios.CipherSNES.metainfo.xml
     DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
 
-# Minimal cross-platform synthetic ROM regression. Generates its own test data.
+# Minimal Linux synthetic ROM regression. Generates its own test data.
 include(CTest)
 if(BUILD_TESTING)
     add_executable(CipherSNES-PortableSmoke tests/portable_smoke.cpp)
     target_link_libraries(CipherSNES-PortableSmoke PRIVATE CipherSNESCore)
     add_test(NAME CipherSNES-portable-rom-and-zip COMMAND CipherSNES-PortableSmoke)
     set_tests_properties(CipherSNES-portable-rom-and-zip PROPERTIES TIMEOUT 90)
+endif()
+
+if(BUILD_TESTING)
+    add_executable(CipherSNES-DesktopFeatures tests/desktop_features.cpp)
+    target_link_libraries(CipherSNES-DesktopFeatures PRIVATE CipherSNESCore ${CMAKE_DL_LIBS})
+    add_test(NAME CipherSNES-desktop-features COMMAND CipherSNES-DesktopFeatures)
+    set_tests_properties(CipherSNES-desktop-features PROPERTIES TIMEOUT 90)
+    add_executable(CipherSNES-DiagnosticProbe tools/diagnostic_probe.cpp)
+    target_link_libraries(CipherSNES-DiagnosticProbe PRIVATE CipherSNESCore)
+endif()
+
+if(BUILD_TESTING)
+    add_executable(CipherSNES-CoreTimingLoader tests/core_timing_loader.cpp)
+    target_link_libraries(CipherSNES-CoreTimingLoader PRIVATE CipherSNESCore)
+    add_test(NAME CipherSNES-core-timing-loader COMMAND CipherSNES-CoreTimingLoader)
+endif()
+
+if(BUILD_TESTING)
+    add_executable(CipherSNES-Cx4Execution tests/cx4_execution.cpp)
+    target_link_libraries(CipherSNES-Cx4Execution PRIVATE CipherSNESCore)
+    add_test(NAME CipherSNES-cx4-execution COMMAND CipherSNES-Cx4Execution)
+endif()
+
+if(BUILD_TESTING)
+    add_executable(CipherSNES-ControllerAutoread tests/controller_autoread.cpp)
+    target_link_libraries(CipherSNES-ControllerAutoread PRIVATE CipherSNESCore)
+    add_test(NAME CipherSNES-controller-autoread COMMAND CipherSNES-ControllerAutoread)
+endif()
+
+if(BUILD_TESTING)
+    add_executable(CipherSNES-Upd96050Execution tests/upd96050_execution.cpp)
+    target_link_libraries(CipherSNES-Upd96050Execution PRIVATE CipherSNESCore)
+    add_test(NAME CipherSNES-upd96050-execution COMMAND CipherSNES-Upd96050Execution)
 endif()

@@ -10,7 +10,7 @@ namespace snes {
 Cartridge::HeaderInfo::HeaderInfo()
     : title(), mapping(MappingUnknown), mapMode(0), cartridgeType(0),
       romSizeCode(0), ramSizeCode(0), regionCode(0), checksum(0),
-      complement(0), checksumPairValid(false), headerOffset(0) {}
+      complement(0), checksumPairValid(false), inferredMapping(false), headerOffset(0) {}
 
 Cartridge::Cartridge()
     : loaded_(false), hadCopierHeader_(false), wasInterleaved_(false), ramDirty_(false), path_(), savePathBase_(), fileName_(),
@@ -54,19 +54,45 @@ Cartridge::HeaderInfo Cartridge::inspectHeader(std::size_t offset, Mapping mappi
     result.checksum = static_cast<u16>(rom_[offset + 0x1Eu] |
                                        (static_cast<u16>(rom_[offset + 0x1Fu]) << 8));
     result.checksumPairValid = static_cast<u16>(result.checksum ^ result.complement) == 0xFFFFu;
+    // Development cartridges and unlicensed software can omit the metadata
+    // block altogether. Only treat short repeating fill patterns across the
+    // entire 32-byte metadata region as absent; don't reinterpret a real
+    // header claiming unsupported silicon. Vectors remain untouched.
+    for (std::size_t period = 1; period <= 4; ++period) {
+        bool fill = true;
+        for (std::size_t i = period; i < 32; ++i)
+            if (rom_[offset+i] != rom_[offset+(i%period)]) { fill = false; break; }
+        if (fill) { result.inferredMapping = true; break; }
+    }
     return result;
 }
 
 int Cartridge::scoreHeader(const HeaderInfo& h) const {
     if (h.headerOffset == 0 || h.headerOffset + 0x40u > rom_.size()) return -10000;
+    const std::size_t vectorOffset = h.headerOffset + 0x3Cu;
+    const u16 resetVector = static_cast<u16>(rom_[vectorOffset] | (static_cast<u16>(rom_[vectorOffset + 1u]) << 8));
+    // An erased or low reset vector cannot boot with this mapping. Do not
+    // let printable-looking graphics data outweigh an executable candidate.
+    if (resetVector < 0x8000u || resetVector == 0xFFFFu) return -10000;
+    const std::size_t entry = h.headerOffset - 0x7FC0u + (resetVector & 0x7FFFu);
+    if (entry >= rom_.size()) return -10000;
+    const u8 op = rom_[entry];
+    if (h.inferredMapping) {
+        // Conservative boot signature for headerless dumps. Native order
+        // wins ties; no speculative interleave detection for absent headers.
+        switch (op) {
+            case 0x78u: case 0x18u: case 0x5Cu: case 0x4Cu:
+            case 0xE2u: case 0xC2u: case 0x9Cu: case 0xD8u:
+            case 0x4Bu: case 0xA9u: return 40;
+            default: return (h.cartridgeType == 0u && op != 0xFFu && op != 0x00u && op != 0xDBu) ? 12 : -10000;
+        }
+    }
     int score = 0;
     if (h.checksumPairValid) score += 16;
     if (!h.title.empty()) score += 2;
-    for (std::size_t i = 0; i < h.title.size(); ++i) {
-        const unsigned char c = static_cast<unsigned char>(h.title[i]);
-        if (std::isprint(c)) ++score;
-        else score -= 4;
-    }
+    // Keep the established ranking of non-fill metadata. Prototype titles
+    // may contain arbitrary bytes and are not necessarily ASCII.
+    score += static_cast<int>(h.title.size());
 
     const u8 mode = static_cast<u8>(h.mapMode & 0x2Fu);
     if (h.mapping == MappingLoROM && (mode == 0x20u || mode == 0x22u || mode == 0x23u)) score += 8;
@@ -76,12 +102,9 @@ int Cartridge::scoreHeader(const HeaderInfo& h) const {
     if (h.ramSizeCode <= 0x0Du) score += 1;
     if (h.regionCode <= 0x14u) score += 1;
 
-    const std::size_t vectorOffset = h.headerOffset + 0x3Cu;
-    if (vectorOffset + 1u < rom_.size()) {
-        const u16 resetVector = static_cast<u16>(rom_[vectorOffset] | (static_cast<u16>(rom_[vectorOffset + 1u]) << 8));
-        if (resetVector >= 0x8000u) score += 8;
-        else score -= 8;
-    }
+    score += 8;
+    // Strongly penalize headers that point into erased or padding data.
+    if (op == 0xFFu || op == 0x00u || op == 0xDBu) score -= 8;
     return score;
 }
 
@@ -197,7 +220,7 @@ bool Cartridge::loadFromFile(const std::string& path, std::string& error, const 
                 deinterleavedIndex = i;
             }
         }
-        if (deinterleavedIndex >= 0 && deinterleavedScore >= bestScore + 8) {
+        if (deinterleavedIndex >= 0 && !interleavedCandidates[deinterleavedIndex].inferredMapping && deinterleavedScore >= bestScore + 8) {
             bestScore = deinterleavedScore;
             bestHeader = interleavedCandidates[deinterleavedIndex];
             wasInterleaved_ = true;
@@ -206,8 +229,36 @@ bool Cartridge::loadFromFile(const std::string& path, std::string& error, const 
         }
     }
 
+    // Small accessory boot ROMs can be physically mirrored into bank 00.
+    // Keep the original bytes and decode the reset vector via that mirror.
+    if (bestScore < 0 && (rom_.size() == 0x2000u || rom_.size() == 0x4000u)) {
+        const std::size_t mask = rom_.size() - 1u;
+        const u16 vector = static_cast<u16>(rom_[0x7FFCu & mask] | (rom_[0x7FFDu & mask] << 8));
+        if (vector >= 0x8000u && vector != 0xFFFFu && rom_[vector & mask] == 0x78u) {
+            bestHeader = HeaderInfo();
+            bestHeader.mapping = MappingLoROM;
+            bestHeader.inferredMapping = true;
+            bestHeader.headerOffset = 0x7FC0u & mask;
+            bestScore = 12;
+        }
+    }
     header_ = bestHeader;
-    if (bestScore < 0) header_.mapping = MappingLoROM;
+    if (bestScore < 0) {
+        error = "No credible SNES header/reset vector combination was found.";
+        unload();
+        return false;
+    }
+    if (header_.inferredMapping) {
+        // Default to ordinary ROM-only hardware for this explicitly inferred
+        // development mapping. Do not interpret fill bytes as chip IDs or SRAM.
+        header_.title.clear();
+        header_.mapMode = header_.mapping == MappingLoROM ? 0x20u : (header_.mapping == MappingHiROM ? 0x21u : 0x25u);
+        header_.cartridgeType = 0;
+        header_.ramSizeCode = 0;
+        header_.romSizeCode = 0;
+        header_.regionCode = 0;
+        header_.checksumPairValid = false;
+    }
 
     path_ = path;
     savePathBase_ = savePathBase;

@@ -39,6 +39,7 @@ public:
     void reset();
     u8 read(u32 address);
     void write(u32 address, u8 value);
+    void idle() override;
     u16 read16(u32 address);
     void write16(u32 address, u16 value);
     void setReadOverrides(const std::vector<ReadOverride>& overrides);

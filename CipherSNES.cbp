@@ -50,6 +50,11 @@
     <Unit filename="include/CipherSNES/Buttons.hpp" />
     <Unit filename="include/CipherSNES/Core.hpp" />
     <Unit filename="include/CipherSNES/PresentationRegion.hpp" />
+    <Unit filename="src/desktop/main.cpp" />
+    <Unit filename="src/desktop/DesktopUi.hpp" />
+    <Unit filename="src/desktop/CheatCodes.hpp" />
+    <Unit filename="src/desktop/NativeChooser.hpp" />
+    <Unit filename="src/desktop/sdl2_minimal.h" />
     <Unit filename="src/frontend_x11.cpp" />
     <Unit filename="include/snes/Types.hpp" />
     <Unit filename="include/snes/core/APU.hpp" />
@@ -64,6 +69,7 @@
     <Unit filename="include/snes/core/DSP.hpp" />
     <Unit filename="include/snes/core/Debugger.hpp" />
     <Unit filename="include/snes/core/EnhancementChip.hpp" />
+    <Unit filename="include/snes/core/Upd96050.hpp" />
     <Unit filename="include/snes/core/Memory.hpp" />
     <Unit filename="include/snes/core/OpcodeTiming.hpp" />
     <Unit filename="include/snes/core/PPU.hpp" />
@@ -81,6 +87,7 @@
     <Unit filename="src/backend/core/DSP.cpp" />
     <Unit filename="src/backend/core/Debugger.cpp" />
     <Unit filename="src/backend/core/EnhancementChip.cpp" />
+    <Unit filename="src/backend/core/Upd96050.cpp" />
     <Unit filename="src/backend/core/Memory.cpp" />
     <Unit filename="src/backend/core/PPU.cpp" />
     <Unit filename="src/backend/core/SPC700.cpp" />

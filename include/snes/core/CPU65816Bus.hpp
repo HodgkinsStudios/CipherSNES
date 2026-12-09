@@ -13,6 +13,8 @@ public:
     virtual ~CPU65816Bus() {}
     virtual u8 read(u32 address) = 0;
     virtual void write(u32 address, u8 value) = 0;
+    // Internal CPU cycle before an operand access; non-clocked buses may ignore it.
+    virtual void idle() {}
 };
 
 } // namespace snes

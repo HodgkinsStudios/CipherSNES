@@ -58,6 +58,7 @@ public:
         u16 checksum;
         u16 complement;
         bool checksumPairValid;
+        bool inferredMapping;
         std::size_t headerOffset;
     };
 

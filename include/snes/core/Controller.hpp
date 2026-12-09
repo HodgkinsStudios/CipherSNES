@@ -51,6 +51,7 @@ public:
     u16 state() const;
     u16 autoJoypadWord() const;
     void latch(bool enabled);
+    bool latchActive() const { return latched_; }
     u8 readSerial();
 
 private:

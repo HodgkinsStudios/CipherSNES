@@ -7,9 +7,6 @@
 *.a
 *.so
 *.so.*
-*.exe
-*.dll
-*.pdb
 *.gcda
 *.gcno
 /.pgo_profiles/
@@ -39,18 +36,18 @@ __pycache__/
 /Active_Tests/
 /test_evidence/
 /screenshots/
-.DS_Store
 !/assets/CipherSNES_about.ppm
 
-# Cross-platform local work products
+# Linux local work products
 /build-cmake/
-/build-win/
-/build-mac/
-/.appimage-work/
-/flatpak-build/
 /stage/
-*.AppImage
 
 /release/
 
 /build-gtk/
+
+/build-*/
+/dist/
+*.deb
+*.avi
+*.tas

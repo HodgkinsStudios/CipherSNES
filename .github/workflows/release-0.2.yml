@@ -1,0 +1,59 @@
+name: CipherSNES v0.2 prerelease
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-0.2.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ciphersnes-v0.2-prerelease
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake pkg-config libarchive-dev libx11-dev libgtk-3-dev libsdl2-dev xvfb xauth x11-utils libxtst6 ffmpeg
+      - name: Validate documentation and build
+        run: |
+          python3 packaging/verify-branding.py
+          python3 packaging/verify-release.py
+          cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DCIPHERSNES_BUILD_X11=ON -DCIPHERSNES_BUILD_GTK=ON -DCIPHERSNES_BUILD_SHARED=ON
+          cmake --build build-release --parallel 2
+          ctest --test-dir build-release --output-on-failure
+          SDL_AUDIODRIVER=dummy xvfb-run -a -s '-screen 0 1280x800x24' python3 tests/desktop_ui_smoke.py ./build-release/CipherSNES
+      - name: Package native Linux desktop
+        run: bash packaging/package-release.sh build-release
+      - name: Source archive and checksums
+        run: |
+          git archive --format=zip --prefix=CipherSNES-0.2.0/ -o dist/CipherSNES-0.2.0-source.zip HEAD
+          (cd dist && sha256sum *.deb *.zip > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CipherSNES-v0.2-ubuntu24.04-amd64
+          path: dist/
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: CipherSNES-v0.2-ubuntu24.04-amd64
+          path: dist
+      - name: Publish prerelease (never overwrite)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          if gh release view v0.2 >/dev/null 2>&1; then echo 'v0.2 release already exists'; exit 1; fi
+          if git ls-remote --exit-code --tags origin refs/tags/v0.2; then echo 'v0.2 tag already exists'; exit 1; else test "$?" -eq 2; fi
+          gh release create v0.2 dist/* --target "$GITHUB_SHA" --title 'CipherSNES v0.2' --prerelease --notes-file docs/RELEASE_NOTES_v0.2.md

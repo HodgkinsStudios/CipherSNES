@@ -1,4 +1,4 @@
-// CipherSNES v0.2 cross-platform ROM/ZIP smoke verification.
+// CipherSNES native Linux ROM/ZIP smoke verification.
 // Generates an original minimal LoROM program; no copyrighted ROM content.
 #include <CipherSNES/Core.hpp>
 #include <archive.h>

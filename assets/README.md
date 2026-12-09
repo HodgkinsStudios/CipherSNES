@@ -4,7 +4,5 @@
 
 - `CipherSNES_icon_256.png`: Linux desktop / AppStream icon
 - `CipherSNES_about.ppm`: reduced P6 RGB image used by the dependency-free X11 About and titlebar implementation
-- `CipherSNES.ico`: multiresolution Windows executable icon used by `CipherSNES.rc`
-- `CipherSNES.icns`: native macOS Finder / Dock bundle icon
 
-GTK uses the same `CipherSNES_icon.png` for its window and About dialog on all desktop platforms. Do not reintroduce the former About screenshot unless replaced with a real capture showing the current artwork.
+GTK uses the same `CipherSNES_icon.png` for its window and About dialog on Linux. Do not reintroduce the former About screenshot unless replaced with a real capture showing the current artwork.

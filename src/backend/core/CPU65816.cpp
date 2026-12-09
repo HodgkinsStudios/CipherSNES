@@ -143,9 +143,14 @@ u16 CPU65816::readIndex(u32 address) {
     return static_cast<u16>(low | (static_cast<u16>(read8((address+1u)&0xFFFFFFu))<<8));
 }
 
-u32 CPU65816::addrDp() { return static_cast<u16>(d_ + fetch8()); }
+u32 CPU65816::addrDp() {
+    const u8 operand = fetch8();
+    if (bus_ && (d_ & 0xFFu)) bus_->idle();
+    return static_cast<u16>(d_ + operand);
+}
 u32 CPU65816::addrDpX() {
     const u8 operand = fetch8();
+    if (bus_) { if (d_ & 0xFFu) bus_->idle(); bus_->idle(); }
     const u16 index = x8() ? static_cast<u16>(x_ & 0x00FFu) : x_;
     // In emulation mode, indexed direct-page addressing wraps inside the
     // direct-page bank whenever D.l is zero.  Several commercial startup
@@ -156,6 +161,7 @@ u32 CPU65816::addrDpX() {
 }
 u32 CPU65816::addrDpY() {
     const u8 operand = fetch8();
+    if (bus_) { if (d_ & 0xFFu) bus_->idle(); bus_->idle(); }
     const u16 index = x8() ? static_cast<u16>(y_ & 0x00FFu) : y_;
     if (emulationMode_ && (d_ & 0x00FFu) == 0u)
         return static_cast<u16>((d_ & 0xFF00u) | static_cast<u8>(operand + index));
@@ -163,6 +169,7 @@ u32 CPU65816::addrDpY() {
 }
 u32 CPU65816::addrDpIndirect() {
     const u16 pointer = static_cast<u16>(d_ + fetch8());
+    if (bus_ && (d_ & 0xFFu)) bus_->idle();
     const u8 low = read8(pointer);
     const u16 highAddress = (emulationMode_ && (d_ & 0x00FFu) == 0u)
         ? static_cast<u16>((pointer & 0xFF00u) | static_cast<u8>(pointer + 1u))
@@ -172,6 +179,7 @@ u32 CPU65816::addrDpIndirect() {
 }
 u32 CPU65816::addrDpIndirectX() {
     const u8 operand = fetch8();
+    if (bus_) { if (d_ & 0xFFu) bus_->idle(); bus_->idle(); }
     const u16 index = x8() ? static_cast<u16>(x_ & 0x00FFu) : x_;
     u16 pointer;
     if (emulationMode_ && (d_ & 0x00FFu) == 0u)
@@ -191,6 +199,7 @@ u32 CPU65816::addrDpIndirectX() {
 }
 u32 CPU65816::addrDpIndirectY() {
     const u16 pointer = static_cast<u16>(d_ + fetch8());
+    if (bus_ && (d_ & 0xFFu)) bus_->idle();
     const u8 low = read8(pointer);
     const u16 highAddress = (emulationMode_ && (d_ & 0x00FFu) == 0u)
         ? static_cast<u16>((pointer & 0xFF00u) | static_cast<u8>(pointer + 1u))
@@ -199,12 +208,18 @@ u32 CPU65816::addrDpIndirectY() {
     const u16 index = x8() ? static_cast<u16>(y_ & 0xFFu) : y_;
     const u32 sum = static_cast<u32>(base) + index;
     indexedPageCrossed_ = (base & 0xFF00u) != (sum & 0xFF00u);
+    const auto timing = opcodeTiming(currentOpcode_);
+    if (bus_ && (timing.flags & TimingIndexed)) {
+        if (timing.flags & TimingIndexedWrite) bus_->idle();
+        if (!x8() || (!(timing.flags & TimingIndexedWrite) && indexedPageCrossed_)) bus_->idle();
+    }
     // Indexed data addressing adds to a 24-bit effective address, carrying
     // into the next data bank instead of wrapping back within the DBR.
     return ((static_cast<u32>(dbr_) << 16) + sum) & 0xFFFFFFu;
 }
 u32 CPU65816::addrDpLong() {
     const u16 pointer = static_cast<u16>(d_ + fetch8());
+    if (bus_ && (d_ & 0xFFu)) bus_->idle();
     return read24(pointer);
 }
 u32 CPU65816::addrDpLongY() { return (addrDpLong() + (x8() ? (y_ & 0xFFu) : y_)) & 0xFFFFFFu; }
@@ -220,12 +235,22 @@ u32 CPU65816::addrAbsX() {
     const u16 base = fetch16();
     const u32 sum = static_cast<u32>(base) + (x8() ? (x_ & 0xFFu) : x_);
     indexedPageCrossed_ = (base & 0xFF00u) != (sum & 0xFF00u);
+    const auto timing = opcodeTiming(currentOpcode_);
+    if (bus_ && (timing.flags & TimingIndexed)) {
+        if (timing.flags & TimingIndexedWrite) bus_->idle();
+        if (!x8() || (!(timing.flags & TimingIndexedWrite) && indexedPageCrossed_)) bus_->idle();
+    }
     return ((static_cast<u32>(dbr_) << 16) + sum) & 0xFFFFFFu;
 }
 u32 CPU65816::addrAbsY() {
     const u16 base = fetch16();
     const u32 sum = static_cast<u32>(base) + (x8() ? (y_ & 0xFFu) : y_);
     indexedPageCrossed_ = (base & 0xFF00u) != (sum & 0xFF00u);
+    const auto timing = opcodeTiming(currentOpcode_);
+    if (bus_ && (timing.flags & TimingIndexed)) {
+        if (timing.flags & TimingIndexedWrite) bus_->idle();
+        if (!x8() || (!(timing.flags & TimingIndexedWrite) && indexedPageCrossed_)) bus_->idle();
+    }
     return ((static_cast<u32>(dbr_) << 16) + sum) & 0xFFFFFFu;
 }
 u32 CPU65816::addrLong() { return fetch24(); }
@@ -546,10 +571,10 @@ unsigned CPU65816::step() {
         case 0x25: READ_OP(addrDp, opAnd); break;
         case 0x26: MODIFY_M(addrDp, opRol); break;
         case 0x27: READ_LONG_OP(addrDpLong, opAnd); break;
-        case 0x28: setP(pull8()); used=4; break;
+        case 0x28: if (bus_) { bus_->idle(); bus_->idle(); } setP(pull8()); used=4; break;
         case 0x29: opAnd(mEight?fetch8():fetch16()); break;
         case 0x2A: value=opRol(a_,mEight); if(mEight)a_=static_cast<u16>((a_&0xFF00u)|(value&0xFFu));else a_=value; break;
-        case 0x2B: d_=pull16Linear(); setNZ(d_,false); used=5; break;
+        case 0x2B: if (bus_) { bus_->idle(); bus_->idle(); } d_=pull16Linear(); setNZ(d_,false); used=5; break;
         case 0x2C: address=addrAbs(); opBit(readM(address),false); used=4; break;
         case 0x2D: READ_OP(addrAbs, opAnd); break;
         case 0x2E: MODIFY_M(addrAbs, opRol); break;
@@ -625,7 +650,7 @@ unsigned CPU65816::step() {
         case 0x65: READ_OP(addrDp, opAdc); break;
         case 0x66: MODIFY_M(addrDp, opRor); break;
         case 0x67: READ_LONG_OP(addrDpLong, opAdc); break;
-        case 0x68: opLoadA(mEight?pull8():pull16()); used=mEight?4:5; break;
+        case 0x68: if (bus_) { bus_->idle(); bus_->idle(); } opLoadA(mEight?pull8():pull16()); used=mEight?4:5; break;
         case 0x69: opAdc(mEight?fetch8():fetch16()); break;
         case 0x6A: value=opRor(a_,mEight); if(mEight)a_=static_cast<u16>((a_&0xFF00u)|(value&0xFFu));else a_=value; break;
         case 0x6B: {const u32 ret=pull24Linear();pc_=static_cast<u16>(static_cast<u16>(ret)+1u);pbr_=static_cast<u8>(ret>>16);used=6;break;}
@@ -643,7 +668,7 @@ unsigned CPU65816::step() {
         case 0x77: READ_LONG_OP(addrDpLongY, opAdc); break;
         case 0x78: setFlag(IrqDisable,true); break;
         case 0x79: READ_OP(addrAbsY, opAdc); break;
-        case 0x7A: opLoadY(xEight?pull8():pull16());used=xEight?4:5;break;
+        case 0x7A: if (bus_) { bus_->idle(); bus_->idle(); } opLoadY(xEight?pull8():pull16());used=xEight?4:5;break;
         case 0x7B: a_=d_;setNZ(a_,false);break;
         case 0x7C: {u16 base=fetch16();u16 pointer=static_cast<u16>(base+x_);pc_=read16((static_cast<u32>(pbr_)<<16)|pointer);break;}
         case 0x7D: READ_OP(addrAbsX, opAdc); break;
@@ -694,7 +719,7 @@ unsigned CPU65816::step() {
         case 0xA8: opLoadY(a_);break;
         case 0xA9: opLoadA(mEight?fetch8():fetch16());break;
         case 0xAA: opLoadX(a_);break;
-        case 0xAB:
+        case 0xAB: if (bus_) { bus_->idle(); bus_->idle(); }
             // On real hardware PLB at S=$01FF in emulation mode reads $0200,
             // while the visible 8-bit stack pointer still wraps to $0100.
             if (emulationMode_ && s_ == 0x01FFu) {
@@ -785,7 +810,7 @@ unsigned CPU65816::step() {
         case 0xF7: READ_LONG_OP(addrDpLongY, opSbc);break;
         case 0xF8: setFlag(Decimal,true);break;
         case 0xF9: READ_OP(addrAbsY, opSbc);break;
-        case 0xFA: opLoadX(xEight?pull8():pull16());break;
+        case 0xFA: if (bus_) { bus_->idle(); bus_->idle(); } opLoadX(xEight?pull8():pull16());break;
         case 0xFB: { const bool oldCarry=flag(Carry); setFlag(Carry,emulationMode_); emulationMode_=oldCarry; if(emulationMode_){p_|=static_cast<u8>(Accumulator8|Index8);s_=static_cast<u16>(0x0100u|(s_&0xFFu));x_&=0xFFu;y_&=0xFFu;} break; }
         case 0xFC: {
             const u16 base=fetch16();

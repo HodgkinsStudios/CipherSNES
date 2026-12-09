@@ -38,6 +38,20 @@ public:
     bool loaded() const;
     CoreCartridgeInfo cartridgeInfo() const;
     void setButton(unsigned port,SnesButton button,bool pressed);
+    // Frontend controls forward to existing machine APIs; no timing changes.
+    enum class Device { Joypad, Mouse, SuperScope, Justifier, Disconnected };
+    void setDevice(unsigned port, Device device);
+    void mouse(unsigned port, int dx, int dy, bool left, bool right);
+    void lightGun(unsigned port, int x, int y, bool offscreen, bool trigger, bool auxiliary, bool start);
+    void setVoiceMask(std::uint8_t mask);
+    struct ReadPatch { std::uint32_t address; std::uint8_t value; };
+    void setReadPatches(const std::vector<ReadPatch>& patches);
+    bool writeWramCheat(std::uint32_t address,std::uint8_t value);
+    std::string romSha256() const;
+    bool snapshot(std::vector<std::uint8_t>& bytes, std::string& error) const;
+    bool restore(const std::vector<std::uint8_t>& bytes, std::string& error);
+    bool transientSnapshot(std::vector<std::uint8_t>& bytes, std::string& error) const;
+    bool transientRestore(const std::vector<std::uint8_t>& bytes, std::string& error);
     std::size_t runFrame(std::size_t instructionLimit=250000);
     // CP53: present only the final frame of a bounded catch-up batch.
     // The legacy signature and its ABI remain unchanged.
