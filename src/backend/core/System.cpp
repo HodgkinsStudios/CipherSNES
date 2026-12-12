@@ -1,5 +1,8 @@
 #include "snes/core/System.hpp"
 #include <utility>
+#include <algorithm>
+#include <cctype>
+#include <filesystem>
 
 namespace snes {
 
@@ -20,6 +23,14 @@ System::~System() {
 
 bool System::loadCartridge(const std::string& path, std::string& error,
                            bool allowExperimentalChips, const std::string& savePathBase) {
+    auto extension=std::filesystem::path(path).extension().string();
+    std::transform(extension.begin(),extension.end(),extension.begin(),[](unsigned char c){return std::tolower(c);});
+    if(extension==".pf94") {
+        if(!allowExperimentalChips) { error="PowerFest board is experimental; enable experimental chips to load it.";return false; }
+        PowerFestBoard::Chips chips;
+        if(!PowerFestBoard::readManifest(path,chips,error))return false;
+        return loadPowerFest(std::move(chips),error);
+    }
     // Validate and fully prepare the replacement before touching the active
     // cartridge.  A failed load therefore cannot leave a previously running
     // game attached to an empty or half-parsed cartridge.
@@ -52,6 +63,13 @@ bool System::loadCartridge(const std::string& path, std::string& error,
     reset();
     state_ = Running;
     return true;
+}
+
+bool System::loadPowerFest(PowerFestBoard::Chips chips, std::string& error, unsigned minutes) {
+    Cartridge replacement;
+    if(!replacement.loadPowerFest(std::move(chips),error,minutes)) return false;
+    if(cartridge_.loaded()) { std::string ignored; cartridge_.saveRam(ignored); }
+    cartridge_=std::move(replacement); memory_.reset(); reset(); state_=Running; return true;
 }
 
 void System::unloadCartridge() {

@@ -1,0 +1,18 @@
+{
+  "checkpoint": "CP004",
+  "entries": 219,
+  "unique_hashes": 190,
+  "entry_status": {
+    "FAIL": 32,
+    "UNVERIFIED": 66,
+    "PASS": 121
+  },
+  "unique_status": {
+    "FAIL": 23,
+    "UNVERIFIED": 57,
+    "PASS": 110
+  },
+  "newly_adjudicated": 15,
+  "newly_adjudicated_unique": 7,
+  "core_files_unchanged": 54
+}

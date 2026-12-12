@@ -11,5 +11,5 @@
   </description>
   <launchable type="desktop-id">io.github.HodgkinsStudios.CipherSNES.desktop</launchable>
   <url type="homepage">https://github.com/HodgkinsStudios/CipherSNES</url>
-  <releases><release version="0.2.0" date="2026-12-09" type="development"/><release version="0.1.0" date="2026-11-15"/></releases>
+  <releases><release version="0.3.0" date="2026-12-11" type="development"/><release version="0.2.0" date="2026-12-09" type="development"/><release version="0.1.0" date="2026-11-15"/></releases>
 </component>

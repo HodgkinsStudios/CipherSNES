@@ -8,8 +8,8 @@
 namespace snes {
 // Experimental instruction-level NEC uPD96050. Firmware supplied by the caller,
 // never embedded. See docs/CP013_CONTROLLER_ST010.md for validation boundaries.
-// Intentionally isolated from production cartridge loading until genuine firmware
-// and save-state/clock integration are verified.
+// CP028: experimental explicit firmware-sidecar board integration.
+// Genuine firmware execution and save-state integration remain unverified.
 class Upd96050 {
 public:
     static constexpr std::size_t FirmwareSize = 0xd000;
@@ -27,7 +27,7 @@ public:
     u8 hostReadData();
     void hostWriteData(u8 value);
     u8 hostReadStatus() const { return static_cast<u8>(sr_ >> 8); }
-    // Explicit decoded RAM byte window; the board address aliases are not yet wired.
+    // Byte-addressed view of the processor's 2K x 16-bit data RAM.
     u8 ramRead(unsigned address) const;
     void ramWrite(unsigned address, u8 value);
 private:

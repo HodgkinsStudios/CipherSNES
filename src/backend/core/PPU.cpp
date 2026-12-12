@@ -363,7 +363,7 @@ void PPU::writeRegister(u16 address, u8 value) {
     // video output before a raster-time register or memory write changes PPU
     // state.  The new value therefore affects only subsequent pixels.
     flushActiveDisplayToCurrentPosition();
-    ppu1OpenBus_ = value;
+    // The PPU1 read-data latch is not driven by CPU register writes.
     switch (address) {
         case 0x2100: {
             const bool wasForcedBlank = (displayControl_ & 0x80u) != 0;
@@ -576,15 +576,16 @@ void PPU::writeRegister(u16 address, u8 value) {
     }
 }
 
-u8 PPU::readRegister(u16 address) {
+u8 PPU::readRegister(u16 address, u8 cpuOpenBus) {
     switch (address) {
         case 0x2134: case 0x2135: case 0x2136: {
             const s32 product = static_cast<s32>(mode7A_) * static_cast<s8>(mode7B_ >> 8);
-            return static_cast<u8>((static_cast<u32>(product) >> ((address - 0x2134u) * 8u)) & 0xFFu);
+            ppu1OpenBus_ = static_cast<u8>((static_cast<u32>(product) >> ((address - 0x2134u) * 8u)) & 0xFFu);
+            return ppu1OpenBus_;
         }
         case 0x2137:
             if (counterLatchEnabled_) latchCounters(dot_, scanline_);
-            return ppu1OpenBus_;
+            return cpuOpenBus;
         case 0x2138: {
             const std::size_t byte = oamAddress_ < 0x0200u ?
                 static_cast<std::size_t>(oamAddress_) :
@@ -665,7 +666,15 @@ u8 PPU::readRegister(u16 address) {
             ppu2OpenBus_ = value;
             return value;
         }
-        default: return address <= 0x213Au ? ppu1OpenBus_ : ppu2OpenBus_;
+        default: {
+            // Only $21x4-6 and $21x8-A (x=0,1,2) drive PPU1 MDR.
+            // Other write-only registers leave the CPU data bus undriven.
+            const u16 low = address & 0x0fu;
+            if (address >= 0x2100u && address < 0x2130u &&
+                ((low >= 4u && low <= 6u) || (low >= 8u && low <= 10u)))
+                return ppu1OpenBus_;
+            return cpuOpenBus;
+        }
     }
 }
 

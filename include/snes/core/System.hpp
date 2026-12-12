@@ -32,6 +32,7 @@ public:
     bool loadCartridge(const std::string& path, std::string& error,
                        bool allowExperimentalChips = false,
                        const std::string& savePathBase = std::string());
+    bool loadPowerFest(PowerFestBoard::Chips chips, std::string& error, unsigned minutes = 6);
     void unloadCartridge();
     void reset();
     bool stepInstruction();

@@ -1,0 +1,7 @@
+# Experimental ST010 board (CP028)
+
+Only LoROM F6 subtype 1 selects the experimental ST010 path, and only if an explicitly provided, authorized raw firmware sidecar exists. For `game.sfc` use `game.sfc.st010.rom` in the same directory (also works for raw `.smc`). The packed image is exactly 53,248 bytes: 16,384 24-bit little-endian instructions followed by 2,048 16-bit little-endian data words. Size validation is not authentication: verify the firmware identity and provenance separately. ZIP loading extracts to a temporary path and does not currently resolve this sidecar, so use raw files. ST011/ST018 remain unsupported. No real firmware is distributed or included in checkpoint.
+
+Model DR/SR in $60-$67/$E0-$E7:0000-3FFF (even/odd); 4 KiB battery RAM mirrored in $68-$6F/$E8-$EF:0000-7FFF; ROM in upper halves. Existing interpreter clocked with nominal 11 MHz relative to NTSC/PAL master clock. CPU and DSP writes persist through .srm, reset preserves RAM. Experimental capability gating remains; state save/load intentionally rejected before truncation; rewind/TAS unsupported. No full electrical timing, serial/interrupt behavior, real firmware or gameplay verification. Existing instruction interpreter's accuracy limitations remain. Synthetic fixture tests board mapping, timing, DR/SR handshake, battery persistence, reset and transaction safety.
+
+References: SNES Central cartridge PCB SHVC-1DS0B; SNEStek NEC uPD96050 opcode/host interface reference https://patrickjohnston.org/ASM/ROM%20data/snestek.htm . No external emulator implementation imported.

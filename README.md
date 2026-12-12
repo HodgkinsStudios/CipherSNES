@@ -1,97 +1,182 @@
-<div align="center">
+<p align="center">
+  <img src="assets/CipherSNES_icon.png" width="144" alt="CipherSNES logo" />
+</p>
+<h1 align="center">CipherSNES</h1>
+<p align="center"><strong>Super Nintendo and Super Famicom emulation for Linux</strong><br />Independent C++17 core · SDL2 desktop frontend · Reproducible hardware testing</p>
+<p align="center">
+  <a href="https://github.com/HodgkinsStudios/CipherSNES/releases"><img alt="v0.3 source version" src="https://img.shields.io/badge/version-v0.3-2563eb?style=flat-square" /></a>
+  <img alt="Linux x86-64" src="https://img.shields.io/badge/platform-Linux%20x86--64-475569?style=flat-square" />
+  <img alt="C++17" src="https://img.shields.io/badge/language-C%2B%2B17-00599C?style=flat-square" />
+  <a href="docs/COMPATIBILITY_CURRENT.md"><img alt="965 of 986 game entries PASS" src="https://img.shields.io/badge/startup-965%2F986-16803c?style=flat-square" /></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-64748b?style=flat-square" /></a>
+</p>
+<p align="center">
+  <a href="https://github.com/HodgkinsStudios/CipherSNES/releases"><strong>Download</strong></a> ·
+  <a href="docs/USER_GUIDE.md">User guide</a> ·
+  <a href="docs/PLATFORMS.md">Build from source</a> ·
+  <a href="docs/README.md">Documentation</a> ·
+  <a href="docs/RELEASE_NOTES_v0.3.md">Release notes</a> ·
+  <a href="#compatibility">Compatibility</a>
+</p>
 
-<img src="assets/CipherSNES_icon.png" width="320" alt="CipherSNES: HodgkinsStudios Super Nintendo emulator logo">
+## At a glance
 
-# CipherSNES
+CipherSNES combines a native C++17 emulation core with a CipherSMS-inspired SDL2 desktop frontend. It models the 65C816 CPU, PPU, SPC700/S-DSP, DMA, bus, controllers and cartridge hardware, with an emphasis on reproducible hardware testing and compatibility across SNES cartridge variants.
 
-**Super Nintendo / Super Famicom emulator**  
-**HodgkinsStudios · C++17 · Ubuntu Linux · v0.2 prerelease**
+| Diagnostic ROMs | All-entry startup compatibility | ROM-free regressions |
+| :---: | :---: | :---: |
+| **122 / 219** | **97.87%** | **11 / 11** |
+| Recorded diagnostic passes | 965 of 986 game entries | CP035 release-candidate verification |
 
-[![Linux CI](https://github.com/HodgkinsStudios/CipherSNES/actions/workflows/linux-ci.yml/badge.svg)](https://github.com/HodgkinsStudios/CipherSNES/actions/workflows/linux-ci.yml)
-[![Latest release](https://img.shields.io/github/v/release/HodgkinsStudios/CipherSNES?include_prereleases&label=release)](https://github.com/HodgkinsStudios/CipherSNES/releases)
-![C++17](https://img.shields.io/badge/C%2B%2B-17-informational)
-[![MIT License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+**Source version:** v0.3 (0.3.0) · verification checkpoint CP035, based on CP034 hardware and compatibility evidence. See [GitHub Releases](https://github.com/HodgkinsStudios/CipherSNES/releases) for published downloads.
 
-[Build instructions](docs/PLATFORMS.md) · [Diagnostic accuracy (current)](docs/ACCURACY_CURRENT.md) · [Game compatibility (current)](docs/COMPATIBILITY_CURRENT.md) · [Changelog](CHANGELOG.md)
+Startup compatibility, diagnostic accuracy and full-game playability are distinct measures. Results are cumulative, not a fresh full sweep on this source version.
 
-</div>
+## Compatibility
 
+| Status | ROM entries | Share |
+|---|---:|---:|
+| PASS | 965 | 97.87% |
+| FAIL | 3 | 0.30% |
+| UNVERIFIED | 18 | 1.83% |
+| **Total** | **986** | **100.00%** |
 
-## About
+The register counts every entry in the supplied 986-entry collection, including exact duplicates and prototypes; it is not a claim to cover every SNES release ever made. The collection has 981 unique raw SHA-256 identities, of which 960 are recorded PASS. A PASS means a recognizable title, menu or equivalent startup milestone, **not full gameplay or perfect graphics/audio**. Two PASS entries (PowerFest scoring and Lost Levels) require the explicit assembled four-chip configuration. Firearm (prototype) and the standalone PowerFest Kart component have documented later rendering defects.
 
-CipherSNES is a C++17 Super Nintendo / Super Famicom emulator with a reusable emulation core and desktop frontends. The default Linux desktop frontend follows CipherSMS’s SDL2 interface, adapted for SNES hardware. The previous Linux X11 and GTK3/SDL2 frontends remain optional fallbacks.
+| Recorded evidence | PASS | FAIL | UNVERIFIED |
+|---|---:|---:|---:|
+| Frozen CP008 game baseline | 663 | 12 | 311 |
+| Published v0.2 prerelease (CP014) | 778 | 2 | 206 |
+| v0.3 (CP034 evidence) | 965 | 3 | 18 |
 
-The emulator is under active development; current code must not be interpreted as complete cycle-accurate SNES hardware emulation.
+The 21 non-PASS entries remain in the denominator. UNVERIFIED means that the available evidence is insufficient to establish a verdict; a timeout alone does not mean a ROM is broken. Calculate `sha256sum your-rom.sfc` to look up an exact raw image in the [complete register](docs/COMPATIBILITY_CURRENT.md) or [CSV ledger](docs/cp034_verification/COMPATIBILITY_CURRENT.csv).
 
-## Capabilities
+[All unresolved games](docs/PROBLEM_ROMS.md) · [Verification history](docs/VERIFICATION_HISTORY.md) · [Frozen baseline](docs/COMPATIBILITY_STATUS.md)
 
-- CPU: 65C816 execution, interrupt handling, DMA/HDMA and cartridge bus
-- Video: SNES PPU rendering and presentation
-- Audio: SPC700/S-DSP emulation and SDL2 audio output
-- Cartridges: ROM file loading and supported ROMs in ZIP archives
-- Input: configurable keyboard controls and supported SDL2 gamepads
-- Persistence: user-local save data and emulator settings
-- Additional hardware: selected enhancement-chip functionality under development
+<details>
+<summary>Remaining confirmed failure blockers</summary>
 
-Features have differing degrees of completeness; see [the current accuracy report](docs/ACCURACY_CURRENT.md) for evidence and limitations.
+| Game | Current blocker |
+| :--- | :--- |
+| F1 ROC II | Experimental ST010 board needs genuine, authorized firmware; real game startup not verified. |
+| PowerFest '94 Baseball | Natural transitions into Kart and baseball are not yet verified. |
+| XBAND | Experimental modem register transactions eliminate the original CPU STOP; reset/self-test and remaining board behavior are incomplete. |
 
-## Platform support
+</details>
 
-Native Ubuntu Linux is the development target. The CipherSMS-style SDL2 desktop is the default frontend; legacy X11 and GTK3/SDL2 launchers remain optional. Native desktop metadata and the approved PNG/PPM branding are retained.
+## Install and play
 
-## Build from source
+**See [published Linux x86-64 downloads](https://github.com/HodgkinsStudios/CipherSNES/releases)**, or build the current source locally. For the v0.3 package, verify the download against its `SHA256SUMS.txt` before installation on Ubuntu 24.04:
 
-You will need CMake 3.20 or newer and a C++17 compiler. Linux defaults to the new SDL2 desktop frontend:
+```bash
+sha256sum -c SHA256SUMS.txt
+sudo apt install ./CipherSNES-0.3.0-ubuntu24.04-amd64.deb
+CipherSNES
+```
+
+The native package is intended for Ubuntu 24.04 amd64. On other Linux distributions or older Ubuntu versions, [build from source](docs/PLATFORMS.md). Open a legally obtained game with **File → Load Rom**. No game ROMs or firmware are bundled.
+
+<details>
+<summary>Build from source on Ubuntu</summary>
 
 ```bash
 sudo apt update
-sudo apt install build-essential cmake pkg-config libarchive-dev libsdl2-2.0-0 libgtk-3-0t64
-# Run the following from the extracted source directory.
+sudo apt install -y build-essential cmake pkg-config libarchive-dev libsdl2-2.0-0 libgtk-3-0t64
+git clone https://github.com/HodgkinsStudios/CipherSNES.git
+cd CipherSNES
 cmake -S . -B build-cmake -DCMAKE_BUILD_TYPE=Release
 cmake --build build-cmake --parallel 2
 ctest --test-dir build-cmake --output-on-failure
 ./build-cmake/CipherSNES
 ```
 
-The Code::Blocks project and `make launcher` are also supported on Linux. The optional GTK/SDL frontend can be built as follows:
+If building from an extracted source archive, omit the clone step and run CMake from its root. Older distributions may use `libgtk-3-0` instead of `libgtk-3-0t64`. See the [platform guide](docs/PLATFORMS.md) for native installation, Code::Blocks, GNU Make, optional X11/GTK3 launchers and shared-core builds.
 
-```bash
-sudo apt install libgtk-3-dev libsdl2-dev
-cmake -S . -B build-gtk -DCMAKE_BUILD_TYPE=Release -DCIPHERSNES_BUILD_GTK=ON
-cmake --build build-gtk --parallel 2
-./build-gtk/CipherSNES-GTK
-```
+</details>
 
-See [native Ubuntu build instructions](docs/PLATFORMS.md).
+## Emulator features
+
+| Hardware emulation | Desktop and tools |
+| :--- | :--- |
+| 65C816 CPU, PPU, DMA/HDMA and cartridge bus | Configurable two-port keyboard/gamepad controls, hotkeys and pause |
+| SPC700 and eight-voice S-DSP audio | Mute, per-voice audio controls, stereo PCM capture |
+| NTSC/PAL cartridge timing paths, scoped enhancement-chip support | Windowed, aspect-preserving or stretched fullscreen; speed and fast-forward controls |
+| Raw SNES cartridge images, supported ZIP members, battery SRAM | Five save-state slots, bounded opt-in rewind and TAS input movies |
+| Standard controllers, mouse, Super Scope and single Justifier input paths | PNG screenshots, AVI recording and SNES Game Genie / scoped WRAM PAR cheats |
+| Experimental PowerFest four-chip board, ST010 firmware-driven processor and disconnected XBAND interface | Native file chooser, typed-path fallback, drag-and-drop, persistent user-local settings |
+
+Chip coverage and peripheral behavior are incomplete; see [hardware limitations](#known-limitations). ST010 requires an authorized firmware sidecar. The experimental PowerFest board requires four raw chip dumps. XBAND does not connect to a network service. No firmware is distributed.
+
+## Release highlights — v0.3
+
+- Game register improves from 778 to 965 startup passes (+187) across the same 986 entries, with 18 still unverified. All three confirmed hardware blockers remain documented.
+- Correct CPU WAI/interrupt behavior, CPU MMIO and PPU open-bus handling, cartridge-header/reset-vector selection and SRAM inference. NFL Quarterback Club Beta and Wordtris now reach their required milestones.
+- Correct LoROM and HiROM DSP-1 register decoding and SPC700 direct-page and word read/write sequencing; these are targeted accuracy fixes, not cycle-perfect emulation.
+- Experimental four-chip PowerFest board with timer, shared RAM, normal Lost Levels transition, natural timer expiry/scoring return and deterministic v25 state replay. Complete tournament operation is not verified.
+- Experimental ST010 integration and XBAND cartridge/modem RAM transactions; no fabricated hardware responses or commercial ROM patches.
+- Restore the derived PPU brightness lookup after loading a state; ordinary cartridges keep v24 serialization, assembled PowerFest uses v25.
+- Eleven ROM-free CTest regressions, updated native Linux packaging, and complete current/frozen ledgers with evidence scope.
+
+[Full release notes](docs/RELEASE_NOTES_v0.3.md) · [Changelog](CHANGELOG.md) · [Verification history](docs/VERIFICATION_HISTORY.md)
+
+## Hardware accuracy
+
+| Diagnostic outcome | Entries | Share |
+|---|---:|---:|
+| PASS | 122 | 55.71% |
+| FAIL | 31 | 14.16% |
+| UNVERIFIED | 66 | 30.14% |
+| **Total** | **219** | **100%** |
+
+Shares are independently rounded. The diagnostic register counts files, not individual subtests or percentage of hardware accurately emulated. The recorded verdicts are carried forward; a complete post-fix diagnostic sweep is still outstanding. The independently generated CTest fixtures exercise specific regressions without distributing external test-ROM binaries.
+
+[Accuracy register and evidence](docs/ACCURACY_CURRENT.md) · [Frozen diagnostic baseline](docs/ACCURACY_STATUS.md) · [Developer guide](docs/DEVELOPER_GUIDE.md)
 
 ## Controls
 
-**Desktop:** File → Load ROM; Configure → Controller; Configure → display and speed; System → save states and pause; Record → PNG/AVI; Audio → eight DSP voices; TAS → input movies; Cheats → SNES Game Genie/PAR; Help → About. Defaults: `Ctrl+O` open, `Ctrl+Q` quit, `F2` reset, `P` pause, `F5` save, `F8` load, `F6` next slot, `F9` screenshot, `F10` record, `F12` stop recording, `F11` fullscreen, `R` rewind (enable first), `T` fast forward. Controller/hotkey remaps are persistent. See [desktop feature guide](docs/UI_UPGRADE_CP010.md) for limitations and tests.
+| Action | Default |
+| :--- | :--- |
+| Open ROM / quit | Ctrl+O / Ctrl+Q |
+| Reset / pause | F2 / P |
+| Display mode cycle / fullscreen | Esc / F11 |
+| Save / load / next slot | F5 / F8 / F6 |
+| Screenshot | F9 |
+| Start / stop AVI | F10 / F12 |
+| Rewind / fast-forward | Hold R (enable first) / T |
+| Configure keyboard or controller | Configure → Controller |
 
-## Status and verification — v0.2 prerelease
+User data is stored under `~/.local/share/HodgkinsStudios/CipherSNES/` by default (or `$XDG_DATA_HOME/HodgkinsStudios/CipherSNES/`). See the [user guide](docs/USER_GUIDE.md) for controllers, firmware, recordings, cheats and save-state restrictions.
 
-| Suite | PASS | FAIL | UNVERIFIED | Total |
-|---|---:|---:|---:|---:|
-| [Diagnostic accuracy](docs/ACCURACY_CURRENT.md) | 122 | 31 | 66 | 219 |
-| [Game compatibility](docs/COMPATIBILITY_CURRENT.md) | 778 | 2 | 206 | 986 |
+## Known limitations
 
-Game PASS means a recognizable title screen, menu or equivalent, not full playability. The current reports carry forward earlier verdicts and incorporate targeted retests through CP014; they are not a fresh full sweep on v0.2. Six synthetic CTest regressions cover loading, desktop helpers, CPU timing, CX4, controller polling and the experimental uPD96050. F1 ROC II still requires ST010 firmware/integration; NFL Quarterback Club (Beta) still displays a device error. Cycle accuracy, some graphics and audio behavior, and real-device desktop verification remain incomplete.
+- Full SNES hardware cycle accuracy, analog audio/video fidelity, physical controller/desktop validation and a full post-fix game and diagnostic sweep are not certified.
+- Enhancement-chip accuracy is partial; Super Game Boy requires a real GB subsystem and ICD bridge. A visible SGB border alone is not a working Game Boy session.
+- F1 ROC II needs authorized ST010 firmware; PowerFest full tournament and XBAND modem/passthrough are incomplete. See their board guides.
+- Back up saves and states before upgrading. Ordinary v24 and assembled PowerFest v25 states are distinct; ST010 and XBAND state save/load are intentionally unsupported. Physical PowerFest rewind/TAS UI verification remains outstanding.
+- Some title-screen passes have later graphics or gameplay defects. Remaining unresolved entries are documented without assuming they are bad dumps.
 
-Frozen [diagnostic](docs/ACCURACY_STATUS.md) and [game](docs/COMPATIBILITY_STATUS.md) baselines remain historical comparators. No ROMs or firmware are included.
+## Documentation and developer resources
 
-## Documentation
+| Getting started | Technical reference |
+| :--- | :--- |
+| [User guide](docs/USER_GUIDE.md) | [Core and developer guide](docs/DEVELOPER_GUIDE.md) |
+| [Build and installation](docs/PLATFORMS.md) | [Accuracy and diagnostics](docs/ACCURACY_CURRENT.md) |
+| [Release notes](docs/RELEASE_NOTES_v0.3.md) | [Compatibility register](docs/COMPATIBILITY_CURRENT.md) |
+| [Contributing](CONTRIBUTING.md) | [Verification history](docs/VERIFICATION_HISTORY.md) |
+| [PowerFest board](docs/POWERFEST_BOARD.md) | [ST010](docs/ST010_BOARD.md) · [XBAND](docs/XBAND_BOARD.md) |
 
-- [Platform builds and packaging](docs/PLATFORMS.md)
-- [Developer guide](docs/DEVELOPER_GUIDE.md) · [Desktop UI upgrade](docs/UI_UPGRADE_CP010.md)
-- [Diagnostic accuracy (current)](docs/ACCURACY_CURRENT.md) · [Game compatibility (current)](docs/COMPATIBILITY_CURRENT.md)
-- [Frozen diagnostic baseline](docs/ACCURACY_STATUS.md) · [Frozen game baseline](docs/COMPATIBILITY_STATUS.md)
-- [Changelog](CHANGELOG.md) · [Release notes](docs/RELEASE_NOTES_v0.2.md) · [Evidence policy](docs/RELEASE_EVIDENCE.md)
-- [Contributing](CONTRIBUTING.md)
+See the [documentation index](docs/README.md) for historical baselines, test methodology and release readiness. Hardware is separated into `src/backend/core/` and `include/snes/`, the native API into `src/core/` and `include/CipherSNES/`, the SDL2 desktop into `src/desktop/`, and regression harnesses into `tests/`.
 
-## License and legal notice
+## Reporting issues
 
-CipherSNES is an independent, open-source project and is not affiliated with or endorsed by Nintendo. Code is released under the [MIT License](LICENSE); third-party components have their own licenses. **No ROMs or Nintendo firmware are distributed with the project.**
+Please include the CipherSNES version or commit, Linux distribution, cartridge region, ROM SHA-256, expected and observed behavior and steps to reproduce. Search [existing issues](https://github.com/HodgkinsStudios/CipherSNES/issues) first. Do not attach copyrighted ROMs or firmware.
 
-<div align="center"><sub>HodgkinsStudios · CipherSNES</sub></div>
+## Acknowledgements
 
-Release maintainers: use the [native Linux checklist](docs/RELEASE_CHECKLIST.md) before publishing new binaries.
+CipherSNES benefits from independent test suites, reference implementations and SNES hardware documentation. See [third-party notices](THIRD_PARTY_NOTICES.md) for UI component licensing and the [accuracy register](docs/ACCURACY_CURRENT.md) for diagnostic identities. Thanks to the SNES emulation and preservation community for documenting hardware behavior.
+
+## License
+
+CipherSNES is distributed under the [MIT License](LICENSE). Copyright © 2026 Hodgkins Studios. See [third-party notices](THIRD_PARTY_NOTICES.md). No commercial game ROMs, external test-ROM binaries, firmware, private saves or precompiled executables are included in the source distribution.
+
+Nintendo, Super Nintendo and Super Famicom are trademarks of their respective owners. CipherSNES is an independent project and is not affiliated with or endorsed by Nintendo.

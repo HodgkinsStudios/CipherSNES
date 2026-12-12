@@ -295,14 +295,18 @@ u8 Bus::read(u32 address) {
     } else if (isSystemBank(bank) && offset < 0x2000u && memory_) {
         value = memory_->readWRAM(offset);
     } else if (isSystemBank(bank) && offset >= 0x2100u && offset <= 0x213Fu && ppu_) {
-        value = ppu_->readRegister(offset);
+        value = ppu_->readRegister(offset, openBus_);
     } else if (isSystemBank(bank) && offset >= 0x2140u && offset <= 0x217Fu && apu_) {
         value = apu_->readCpuPort(offset & 3u);
     } else if (isSystemBank(bank) && offset == 0x2180u && memory_) {
         value = memory_->readWRAM(wramAddress_);
         wramAddress_ = (wramAddress_ + 1u) & 0x1FFFFu;
     } else if (isSystemBank(bank) && ((offset >= 0x4016u && offset <= 0x4017u) ||
-               (offset >= 0x4210u && offset <= 0x421Fu))) {
+               (offset >= 0x4200u && offset <= 0x421Fu))) {
+        // Writes to $4200-$420D select internal CPU registers, but reads
+        // of these write-only registers (and unused $420E/F) are undriven.
+        // Preserve the CPU's MDR via readCpuRegister's open-bus default;
+        // never fall through to cartridge space in these system-bank mirrors.
         value = readCpuRegister(offset);
     } else if (isSystemBank(bank) && offset >= 0x4300u && offset <= 0x437Fu && dma_) {
         value = dma_->readRegister(static_cast<u16>(offset - 0x4300u));
@@ -314,7 +318,11 @@ u8 Bus::read(u32 address) {
         // (open bus), not a hard-coded chip revision or default register 0.
         value = openBus_;
     } else if (cartridge_ && cartridge_->loaded()) {
-        value = cartridge_->read(address);
+        value = cartridge_->read(address, openBus_);
+        if(cartridge_->enhancement()==Cartridge::EnhancementXBand) {
+            const auto port=XBandBoard::decode(address);
+            if(port==XBandBoard::Port::Asic||port==XBandBoard::Port::Modem)traceTimingEvent("XBAND_READ",address,value);
+        }
     }
 
     for (std::size_t i = 0; i < readOverrides_.size(); ++i) {
@@ -394,7 +402,13 @@ void Bus::write(u32 address, u8 value) {
         dma_->writeRegister(static_cast<u16>(offset - 0x4300u), value);
         return;
     }
-    if (cartridge_ && cartridge_->loaded()) cartridge_->write(address, value);
+    if (cartridge_ && cartridge_->loaded()) {
+        if(cartridge_->enhancement()==Cartridge::EnhancementXBand) {
+            const auto port=XBandBoard::decode(address);
+            if(port==XBandBoard::Port::Asic||port==XBandBoard::Port::Modem)traceTimingEvent("XBAND_WRITE",address,value);
+        }
+        cartridge_->write(address, value);
+    }
 }
 
 u16 Bus::read16(u32 address) {

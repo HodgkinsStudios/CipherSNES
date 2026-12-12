@@ -47,9 +47,9 @@ Total recorded execution attempts: **1,635** (including retries). CP008 resolved
 **Frozen compatibility CSV SHA-256:** `9a9a255a785ea6559f3a288e1b1609f9f44ac86f927d098e6fc7ff4ce1874763`
 **ROMset inventory CSV SHA-256:** `c906ce9d74073d6e5c51008df4b8e1dcc3c5a31c77691235db5172aaae03471e`
 
-**Recorded source:** CP008 checkpoint (development archive). **Documentation checkpoint:** CP009 (development archive).
+**Recorded source:** [CP008 checkpoint](https://drive.google.com/drive/folders/1QMRtKSQGHgjZ0NBgbfc5y4qsiPfPBkAV). **Documentation checkpoint:** [CP009](https://drive.google.com/drive/folders/1gtjmZx1r4sKpK8TKJXOyBClid9opAeUV).
 
-Published ledger references (raw execution evidence is retained separately in development checkpoints): [complete CSV](game_sweep/GAME_COMPATIBILITY_PROGRESS.csv), [ROM inventory](game_sweep/GAME_ROMSET_INVENTORY.csv), [CP008 archived report](CP008_COMPATIBILITY_ARCHIVE.md), [CP007 archived report](CP007_COMPATIBILITY_ARCHIVE.md), and original execution/visual-review text records under `docs/game_sweep/`. The full CSV retains execution budgets, observations and evidence for every entry.
+Evidence in the source tree: [complete CSV](game_sweep/GAME_COMPATIBILITY_PROGRESS.csv), [ROM inventory](game_sweep/GAME_ROMSET_INVENTORY.csv), [CP008 archived report](CP008_COMPATIBILITY_ARCHIVE.md), [CP007 archived report](CP007_COMPATIBILITY_ARCHIVE.md), and original execution/visual-review text records under `docs/game_sweep/`. The full CSV retains execution budgets, observations and evidence for every entry.
 
 ## Confirmed failures — all 12 entries
 

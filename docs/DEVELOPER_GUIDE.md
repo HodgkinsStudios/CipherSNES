@@ -20,7 +20,7 @@ CipherSNES is a C++17 SNES/Super Famicom emulator built around a reusable emulat
 | `Makefile` and `CipherSNES.cbp` | Existing Linux GNU Make and Code::Blocks workflows |
 | `packaging/` | Platform application packaging and metadata |
 | `.github/workflows/` | Linux source build |
-| `assets/` | Application branding, icons and screenshots |
+| `assets/` | Application branding and icons |
 
 The frontends must remain independent of emulator hardware behavior. They provide presentation, input, host audio and UI services to the shared core.
 
@@ -60,13 +60,13 @@ The Makefile defaults to optimized GCC compilation (`-O3 -flto=auto`). Reduce pa
 
 ## Public regression test
 
-The repository contains six CTest regressions; `tests/portable_smoke.cpp` generates an original minimal SNES cartridge program, loads raw and ZIP-archived forms, executes a short frame sequence and verifies deterministic output.
+The repository contains eleven CTest regressions; `tests/portable_smoke.cpp` generates an original minimal SNES cartridge program, loads raw and ZIP-archived forms, executes a short frame sequence and verifies deterministic output.
 
 ~~~bash
 ctest --test-dir build-cmake --output-on-failure
 ~~~
 
-This test covers a narrow loading/execution/video integration path. It **does not** prove CPU instruction accuracy, exact PPU rendering, DMA/HDMA behavior, SPC700/DSP fidelity or commercial game compatibility.
+The generated ROM/ZIP test covers a narrow loading/execution/video integration path. The suite also covers desktop features, loader/timing and PPU open bus, CX4 execution, controller autoread, uPD96050, PowerFest, ST010, XBAND, PPU state brightness and SPC bus ordering. It **does not** prove CPU instruction accuracy, exact PPU rendering, DMA/HDMA behavior, SPC700/DSP fidelity or commercial game compatibility.
 
 See the [current diagnostic results](ACCURACY_CURRENT.md) and [current game compatibility](COMPATIBILITY_CURRENT.md). The [frozen accuracy](ACCURACY_STATUS.md) and [frozen compatibility](COMPATIBILITY_STATUS.md) baselines are historical comparators. Historical CP70 results are not current results.
 
@@ -80,7 +80,7 @@ Native installation uses CMake and the Linux desktop assets in `packaging/`. Tes
 
 - Make focused changes and explain the expected behavior, implementation and testing evidence.
 - Keep ROMs, firmware, proprietary test files, generated binaries, private saves and temporary diagnostics out of the repository.
-- The synthetic regression is an **original generated test** and belongs in source control. External diagnostic ROM sets may be used separately when properly authorized.
+- The synthetic regressions are **original generated tests** and belongs in source control. External diagnostic ROM sets may be used separately when properly authorized.
 - Update the changelog and user-facing documentation when features, platform support or externally visible behavior change.
 - For a release, validate Ubuntu builds, package integrity, architecture, runtime dependencies and SHA-256 manifests.
 - Do not report a source build as an emulator-accuracy pass.

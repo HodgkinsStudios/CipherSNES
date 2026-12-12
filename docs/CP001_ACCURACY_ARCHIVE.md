@@ -15,7 +15,7 @@
 - PASS fraction across all entries: 82/219 (37.44%); among adjudicated entries: 82/90 (91.11%). Neither fraction is a hardware accuracy percentage; duplicate entries and differing test scope matter.
 - Peter Lemon CPU/GSU/SPC700: 61/61 ROMs PASS, including a reset-dependent CPU test. These are ROM-level outcomes, not individual instruction counts.
 - First sweep: all 219 attempted; 218 returned after 60 frames; test_noise.sfc hit a 30-second host timeout. A one-frame retry completed. No verdict inferred from boot or timeout.
-- See [full CSV ledger](baseline/TEST_ROM_BASELINE.csv), [JSON ledger](baseline/TEST_ROM_BASELINE.json), summary (archived evidence: `baseline/SUMMARY.json`), evidence (archived evidence: `baseline/evidence/ORACLE_OBSERVATIONS.json`), and [historical CP70 evidence](HISTORICAL_ACCURACY_CP70.md) (not part of current counts).
+- See [full CSV ledger](baseline/TEST_ROM_BASELINE.csv), [JSON ledger](baseline/TEST_ROM_BASELINE.json), [summary](baseline/SUMMARY.json), [evidence](baseline/evidence/ORACLE_OBSERVATIONS.json), and [historical CP70 evidence](HISTORICAL_ACCURACY_CP70.md) (not part of current counts).
 
 ## Input identity and scope
 

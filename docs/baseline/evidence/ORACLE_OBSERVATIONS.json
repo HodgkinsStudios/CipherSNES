@@ -1,0 +1,1754 @@
+[
+  {
+    "id": "001",
+    "path": "RetroRegen-SNES-Test-latest/RetroRegen-SNES-Test-v0.3.13/RetroRegen-SNES-Test-v0.3.13.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "Splash reached; Start pulses did not advance to diagnostic results. Interactive chip/manual checks required. CP002 evidence recorded separately; prior ledger runtime preserved.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8085"
+  },
+  {
+    "id": "002",
+    "path": "snes-test-roms-master/93143-hblank-dma-vram/hvdma.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 833e"
+  },
+  {
+    "id": "003",
+    "path": "snes-test-roms-master/93143-hblank-dma-vram/hvdma_max.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8117"
+  },
+  {
+    "id": "004",
+    "path": "snes-test-roms-master/KungFuFurby-test-ROMs/demo_irqtest.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 808e"
+  },
+  {
+    "id": "005",
+    "path": "snes-test-roms-master/KungFuFurby-test-ROMs/demo_nmitest.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 803e"
+  },
+  {
+    "id": "006",
+    "path": "snes-test-roms-master/KungFuFurby-test-ROMs/irq.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8037"
+  },
+  {
+    "id": "007",
+    "path": "snes-test-roms-master/KungFuFurby-test-ROMs/nmi.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8013"
+  },
+  {
+    "id": "008",
+    "path": "snes-test-roms-master/KungFuFurby-test-ROMs/snes_test_tsc.smc",
+    "status": "PASS",
+    "oracle": "Rendered explicit terminal Passed result after fresh execution; see lossless evidence PNG.",
+    "run": "cp002",
+    "runtime": "FRAMES 120 STATE 2 STOPPED 0 PC a39 PBR 0"
+  },
+  {
+    "id": "009",
+    "path": "snes-test-roms-master/KungFuFurby-test-ROMs/test_hdma.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8024"
+  },
+  {
+    "id": "010",
+    "path": "snes-test-roms-master/KungFuFurby-test-ROMs/test_hdmasync.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8024"
+  },
+  {
+    "id": "011",
+    "path": "snes-test-roms-master/KungFuFurby-test-ROMs/test_hdmatiming.smc",
+    "status": "FAIL",
+    "oracle": "snes-test-roms-master/jonasquinn-test-roms/test_hdma/test_hdmatiming.asm: explicit pass()/fail() color and STP; entire framebuffer RGB (255, 0, 0); exact-hash source mapping.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC 953d"
+  },
+  {
+    "id": "012",
+    "path": "snes-test-roms-master/KungFuFurby-test-ROMs/test_irq.smc",
+    "status": "PASS",
+    "oracle": "snes-test-roms-master/jonasquinn-test-roms/snestest_082506/test_irq.asm: explicit pass()/fail() color and STP; entire framebuffer RGB (0, 0, 255); exact-hash source mapping.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC 841d"
+  },
+  {
+    "id": "013",
+    "path": "snes-test-roms-master/KungFuFurby-test-ROMs/test_irq4200.smc",
+    "status": "PASS",
+    "oracle": "snes-test-roms-master/jonasquinn-test-roms/blobs/disassembly/test_irq4200.asm: explicit pass()/fail() color and STP; entire framebuffer RGB (0, 0, 255); exact-hash source mapping.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC 865e"
+  },
+  {
+    "id": "014",
+    "path": "snes-test-roms-master/KungFuFurby-test-ROMs/test_irq4209.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8017"
+  },
+  {
+    "id": "015",
+    "path": "snes-test-roms-master/KungFuFurby-test-ROMs/test_irqb.smc",
+    "status": "FAIL",
+    "oracle": "snes-test-roms-master/jonasquinn-test-roms/blobs/disassembly/test_irqb.asm: explicit pass()/fail() color and STP; entire framebuffer RGB (255, 0, 0); exact-hash source mapping.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC 84ed"
+  },
+  {
+    "id": "016",
+    "path": "snes-test-roms-master/KungFuFurby-test-ROMs/test_nmi.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC 896f"
+  },
+  {
+    "id": "017",
+    "path": "snes-test-roms-master/Motive-test-ROMs/HblankEmuTest.sfc",
+    "status": "PASS",
+    "oracle": "Rendered THIS IS CORRECT BEHAVIOUR, without obscuring sprites; Motive-test-ROMs/README.md describes the intended HBlank sprite disappearance. Verdict limited to this demonstration.",
+    "run": "cp002",
+    "runtime": "FRAMES 120 STATE 2 STOPPED 0 PC 9092 PBR 80"
+  },
+  {
+    "id": "018",
+    "path": "snes-test-roms-master/Motive-test-ROMs/SplitScreen.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 81aa"
+  },
+  {
+    "id": "019",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/ADC/GSUADC.sfc",
+    "status": "PASS",
+    "oracle": "GSUADC.asm: final success self-loop PC $BB34, terminal VRAM $FDF2=PASS; no FAIL at defined result slots.",
+    "run": "long",
+    "runtime": "FRAMES 240 STATE 2 STOPPED 0 PC bb34"
+  },
+  {
+    "id": "020",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/ADD/GSUADD.sfc",
+    "status": "PASS",
+    "oracle": "GSUADD.asm: final success self-loop PC $BB34, terminal VRAM $FDF2=PASS; no FAIL at defined result slots.",
+    "run": "long",
+    "runtime": "FRAMES 240 STATE 2 STOPPED 0 PC bb34"
+  },
+  {
+    "id": "021",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/AND/GSUAND.sfc",
+    "status": "PASS",
+    "oracle": "GSUAND.asm: final success self-loop PC $BB3A, terminal VRAM $FDF2=PASS; no FAIL at defined result slots.",
+    "run": "long",
+    "runtime": "FRAMES 240 STATE 2 STOPPED 0 PC bb3a"
+  },
+  {
+    "id": "022",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/ASR/GSUASR.sfc",
+    "status": "PASS",
+    "oracle": "GSUASR.asm: final success self-loop PC $9DE4, terminal VRAM $FDB2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9de4"
+  },
+  {
+    "id": "023",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/BIC/GSUBIC.sfc",
+    "status": "PASS",
+    "oracle": "GSUBIC.asm: final success self-loop PC $BB3A, terminal VRAM $FDF2=PASS; no FAIL at defined result slots.",
+    "run": "long",
+    "runtime": "FRAMES 240 STATE 2 STOPPED 0 PC bb3a"
+  },
+  {
+    "id": "024",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/CACHEINJECT/GSUCACHEINJECT.sfc",
+    "status": "PASS",
+    "oracle": "GSUCACHEINJECT.asm: final success self-loop PC $8471, terminal VRAM $FA72=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8471"
+  },
+  {
+    "id": "025",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/CMP/GSUCMP.sfc",
+    "status": "PASS",
+    "oracle": "GSUCMP.asm: final success self-loop PC $9EC1, terminal VRAM $FDF2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9ec1"
+  },
+  {
+    "id": "026",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/DEC/GSUDEC.sfc",
+    "status": "PASS",
+    "oracle": "GSUDEC.asm: final success self-loop PC $9D07, terminal VRAM $FD72=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9d07"
+  },
+  {
+    "id": "027",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/DIV2/GSUDIV2.sfc",
+    "status": "PASS",
+    "oracle": "GSUDIV2.asm: final success self-loop PC $9DE4, terminal VRAM $FDB2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9de4"
+  },
+  {
+    "id": "028",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/FMULT/GSUFMULT.sfc",
+    "status": "PASS",
+    "oracle": "GSUFMULT.asm: final success self-loop PC $9EC1, terminal VRAM $FDF2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9ec1"
+  },
+  {
+    "id": "029",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/HIB/GSUHIB.sfc",
+    "status": "PASS",
+    "oracle": "GSUHIB.asm: final success self-loop PC $9DE4, terminal VRAM $FDB2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9de4"
+  },
+  {
+    "id": "030",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/IBT/GSUIBT.sfc",
+    "status": "PASS",
+    "oracle": "GSUIBT.asm: final success self-loop PC $9D07, terminal VRAM $FD72=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9d07"
+  },
+  {
+    "id": "031",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/INC/GSUINC.sfc",
+    "status": "PASS",
+    "oracle": "GSUINC.asm: final success self-loop PC $9D07, terminal VRAM $FD72=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9d07"
+  },
+  {
+    "id": "032",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/IWT/GSUIWT.sfc",
+    "status": "PASS",
+    "oracle": "GSUIWT.asm: final success self-loop PC $9D07, terminal VRAM $FD72=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9d07"
+  },
+  {
+    "id": "033",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/LMULT/GSULMULT.sfc",
+    "status": "PASS",
+    "oracle": "GSULMULT.asm: final success self-loop PC $9EC1, terminal VRAM $FDF2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9ec1"
+  },
+  {
+    "id": "034",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/LOB/GSULOB.sfc",
+    "status": "PASS",
+    "oracle": "GSULOB.asm: final success self-loop PC $9DE4, terminal VRAM $FDB2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9de4"
+  },
+  {
+    "id": "035",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/LSR/GSULSR.sfc",
+    "status": "PASS",
+    "oracle": "GSULSR.asm: final success self-loop PC $9DE4, terminal VRAM $FDB2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9de4"
+  },
+  {
+    "id": "036",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/MERGE/GSUMERGE.sfc",
+    "status": "PASS",
+    "oracle": "GSUMERGE.asm: final success self-loop PC $9D07, terminal VRAM $FD72=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9d07"
+  },
+  {
+    "id": "037",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/MOVE/GSUMOVE.sfc",
+    "status": "PASS",
+    "oracle": "GSUMOVE.asm: final success self-loop PC $9D07, terminal VRAM $FD72=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9d07"
+  },
+  {
+    "id": "038",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/MOVES/GSUMOVES.sfc",
+    "status": "PASS",
+    "oracle": "GSUMOVES.asm: final success self-loop PC $9D07, terminal VRAM $FD72=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9d07"
+  },
+  {
+    "id": "039",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/MULT/GSUMULT.sfc",
+    "status": "PASS",
+    "oracle": "GSUMULT.asm: final success self-loop PC $BB34, terminal VRAM $FDF2=PASS; no FAIL at defined result slots.",
+    "run": "long",
+    "runtime": "FRAMES 240 STATE 2 STOPPED 0 PC bb34"
+  },
+  {
+    "id": "040",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/NOT/GSUNOT.sfc",
+    "status": "PASS",
+    "oracle": "GSUNOT.asm: final success self-loop PC $9DE4, terminal VRAM $FDB2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9de4"
+  },
+  {
+    "id": "041",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/OR/GSUOR.sfc",
+    "status": "PASS",
+    "oracle": "GSUOR.asm: final success self-loop PC $BB34, terminal VRAM $FDF2=PASS; no FAIL at defined result slots.",
+    "run": "long",
+    "runtime": "FRAMES 240 STATE 2 STOPPED 0 PC bb34"
+  },
+  {
+    "id": "042",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/ROL/GSUROL.sfc",
+    "status": "PASS",
+    "oracle": "GSUROL.asm: final success self-loop PC $9DE4, terminal VRAM $FDB2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9de4"
+  },
+  {
+    "id": "043",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/ROR/GSUROR.sfc",
+    "status": "PASS",
+    "oracle": "GSUROR.asm: final success self-loop PC $9DE4, terminal VRAM $FDB2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9de4"
+  },
+  {
+    "id": "044",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/SBC/GSUSBC.sfc",
+    "status": "PASS",
+    "oracle": "GSUSBC.asm: final success self-loop PC $9EC1, terminal VRAM $FDF2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9ec1"
+  },
+  {
+    "id": "045",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/SEX/GSUSEX.sfc",
+    "status": "PASS",
+    "oracle": "GSUSEX.asm: final success self-loop PC $9DE4, terminal VRAM $FDB2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9de4"
+  },
+  {
+    "id": "046",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/SUB/GSUSUB.sfc",
+    "status": "PASS",
+    "oracle": "GSUSUB.asm: final success self-loop PC $BB34, terminal VRAM $FDF2=PASS; no FAIL at defined result slots.",
+    "run": "long",
+    "runtime": "FRAMES 240 STATE 2 STOPPED 0 PC bb34"
+  },
+  {
+    "id": "047",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/SWAP/GSUSWAP.sfc",
+    "status": "PASS",
+    "oracle": "GSUSWAP.asm: final success self-loop PC $9DE4, terminal VRAM $FDB2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9de4"
+  },
+  {
+    "id": "048",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/UMULT/GSUUMULT.sfc",
+    "status": "PASS",
+    "oracle": "GSUUMULT.asm: final success self-loop PC $BB34, terminal VRAM $FDF2=PASS; no FAIL at defined result slots.",
+    "run": "long",
+    "runtime": "FRAMES 240 STATE 2 STOPPED 0 PC bb34"
+  },
+  {
+    "id": "049",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CHIP-GSU-GSUTest/XOR/GSUXOR.sfc",
+    "status": "PASS",
+    "oracle": "GSUXOR.asm: final success self-loop PC $BB34, terminal VRAM $FDF2=PASS; no FAIL at defined result slots.",
+    "run": "long",
+    "runtime": "FRAMES 240 STATE 2 STOPPED 0 PC bb34"
+  },
+  {
+    "id": "050",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-CPU/ADC/CPUADC.sfc",
+    "status": "PASS",
+    "oracle": "CPUADC.asm: final success self-loop PC $EF1B, terminal VRAM $FBF2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC ef1b"
+  },
+  {
+    "id": "051",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-CPU/AND/CPUAND.sfc",
+    "status": "PASS",
+    "oracle": "CPUAND.asm: final success self-loop PC $BB9A, terminal VRAM $FAF2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC bb9a"
+  },
+  {
+    "id": "052",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-CPU/ASL/CPUASL.sfc",
+    "status": "PASS",
+    "oracle": "CPUASL.asm: final success self-loop PC $94CE, terminal VRAM $FAF2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 94ce"
+  },
+  {
+    "id": "053",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-CPU/BIT/CPUBIT.sfc",
+    "status": "PASS",
+    "oracle": "CPUBIT.asm: final success self-loop PC $A400, terminal VRAM $FAF2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC a400"
+  },
+  {
+    "id": "054",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-CPU/BRA/CPUBRA.sfc",
+    "status": "PASS",
+    "oracle": "CPUBRA.asm: final success self-loop PC $87AC, terminal VRAM $FC32=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 87ac"
+  },
+  {
+    "id": "055",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-CPU/CMP/CPUCMP.sfc",
+    "status": "PASS",
+    "oracle": "CPUCMP.asm: final success self-loop PC $D1CC, terminal VRAM $FAF2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC d1cc"
+  },
+  {
+    "id": "056",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-CPU/DEC/CPUDEC.sfc",
+    "status": "PASS",
+    "oracle": "CPUDEC.asm: final success self-loop PC $9C2C, terminal VRAM $FAF2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9c2c"
+  },
+  {
+    "id": "057",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-CPU/EOR/CPUEOR.sfc",
+    "status": "PASS",
+    "oracle": "CPUEOR.asm: final success self-loop PC $BB9A, terminal VRAM $FAF2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC bb9a"
+  },
+  {
+    "id": "058",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-CPU/INC/CPUINC.sfc",
+    "status": "PASS",
+    "oracle": "CPUINC.asm: final success self-loop PC $9C2C, terminal VRAM $FAF2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9c2c"
+  },
+  {
+    "id": "059",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-CPU/JMP/CPUJMP.sfc",
+    "status": "PASS",
+    "oracle": "CPUJMP.asm: final success self-loop PC $8511, terminal VRAM $FBB2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8511"
+  },
+  {
+    "id": "060",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-CPU/LDR/CPULDR.sfc",
+    "status": "PASS",
+    "oracle": "CPULDR.asm: final success self-loop PC $E06A, terminal VRAM $FAF2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC e06a"
+  },
+  {
+    "id": "061",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-CPU/LSR/CPULSR.sfc",
+    "status": "PASS",
+    "oracle": "CPULSR.asm: final success self-loop PC $94CE, terminal VRAM $FAF2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 94ce"
+  },
+  {
+    "id": "062",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-CPU/MOV/CPUMOV.sfc",
+    "status": "PASS",
+    "oracle": "CPUMOV.asm: final success self-loop PC $8A23, terminal VRAM $FCF2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8a23"
+  },
+  {
+    "id": "063",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-CPU/MSC/CPUMSC.sfc",
+    "status": "PASS",
+    "oracle": "CPUMSC.asm: five pre-reset PASS markers, STP, actual System::reset(), then sixth PASS at VRAM $FB32 and final self-loop $85FA.",
+    "run": "reset",
+    "runtime": "PRE_RESET_STOPPED 1 FRAMES 60 STATE 2 STOPPED 0 PC 85fa PBR 0"
+  },
+  {
+    "id": "064",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-CPU/ORA/CPUORA.sfc",
+    "status": "PASS",
+    "oracle": "CPUORA.asm: final success self-loop PC $BB9A, terminal VRAM $FAF2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC bb9a"
+  },
+  {
+    "id": "065",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-CPU/PHL/CPUPHL.sfc",
+    "status": "PASS",
+    "oracle": "CPUPHL.asm: final success self-loop PC $A81C, terminal VRAM $FAF2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC a81c"
+  },
+  {
+    "id": "066",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-CPU/PSR/CPUPSR.sfc",
+    "status": "PASS",
+    "oracle": "CPUPSR.asm: final success self-loop PC $87A7, terminal VRAM $FBF2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 87a7"
+  },
+  {
+    "id": "067",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-CPU/RET/CPURET.sfc",
+    "status": "PASS",
+    "oracle": "CPURET.asm: final success self-loop PC $8428, terminal VRAM $FA72=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8428"
+  },
+  {
+    "id": "068",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-CPU/ROL/CPUROL.sfc",
+    "status": "PASS",
+    "oracle": "CPUROL.asm: final success self-loop PC $94CE, terminal VRAM $FAF2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 94ce"
+  },
+  {
+    "id": "069",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-CPU/ROR/CPUROR.sfc",
+    "status": "PASS",
+    "oracle": "CPUROR.asm: final success self-loop PC $94CE, terminal VRAM $FAF2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 94ce"
+  },
+  {
+    "id": "070",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-CPU/SBC/CPUSBC.sfc",
+    "status": "PASS",
+    "oracle": "CPUSBC.asm: final success self-loop PC $EF1B, terminal VRAM $FBF2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC ef1b"
+  },
+  {
+    "id": "071",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-CPU/STR/CPUSTR.sfc",
+    "status": "PASS",
+    "oracle": "CPUSTR.asm: final success self-loop PC $B43D, terminal VRAM $FA72=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC b43d"
+  },
+  {
+    "id": "072",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-CPU/TRN/CPUTRN.sfc",
+    "status": "PASS",
+    "oracle": "CPUTRN.asm: final success self-loop PC $C3A9, terminal VRAM $FAB2=PASS; no FAIL at defined result slots.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC c3a9"
+  },
+  {
+    "id": "073",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-SPC700/ADC/SPC700ADC.sfc",
+    "status": "PASS",
+    "oracle": "SPC700ADC.asm: final success self-loop PC $9A4A, terminal VRAM $FA72=PASS; no FAIL at defined result slots.",
+    "run": "spc_final",
+    "runtime": "FRAMES 2200 STATE 2 STOPPED 0 PC 9a4a PBR 0"
+  },
+  {
+    "id": "074",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-SPC700/AND/SPC700AND.sfc",
+    "status": "PASS",
+    "oracle": "SPC700AND.asm: final success self-loop PC $9C1D, terminal VRAM $FA72=PASS; no FAIL at defined result slots.",
+    "run": "spc_final",
+    "runtime": "FRAMES 2200 STATE 2 STOPPED 0 PC 9c1d PBR 0"
+  },
+  {
+    "id": "075",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-SPC700/DEC/SPC700DEC.sfc",
+    "status": "PASS",
+    "oracle": "SPC700DEC.asm: final success self-loop PC $8F58, terminal VRAM $FA72=PASS; no FAIL at defined result slots.",
+    "run": "spc_long",
+    "runtime": "FRAMES 1200 STATE 2 STOPPED 0 PC 8f58 PBR 0"
+  },
+  {
+    "id": "076",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-SPC700/EOR/SPC700EOR.sfc",
+    "status": "PASS",
+    "oracle": "SPC700EOR.asm: final success self-loop PC $9A4A, terminal VRAM $FA72=PASS; no FAIL at defined result slots.",
+    "run": "spc_final",
+    "runtime": "FRAMES 2200 STATE 2 STOPPED 0 PC 9a4a PBR 0"
+  },
+  {
+    "id": "077",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-SPC700/INC/SPC700INC.sfc",
+    "status": "PASS",
+    "oracle": "SPC700INC.asm: final success self-loop PC $8F58, terminal VRAM $FA72=PASS; no FAIL at defined result slots.",
+    "run": "spc_long",
+    "runtime": "FRAMES 1200 STATE 2 STOPPED 0 PC 8f58 PBR 0"
+  },
+  {
+    "id": "078",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-SPC700/ORA/SPC700ORA.sfc",
+    "status": "PASS",
+    "oracle": "SPC700ORA.asm: final success self-loop PC $9C1D, terminal VRAM $FA72=PASS; no FAIL at defined result slots.",
+    "run": "spc_final",
+    "runtime": "FRAMES 2200 STATE 2 STOPPED 0 PC 9c1d PBR 0"
+  },
+  {
+    "id": "079",
+    "path": "snes-test-roms-master/PeterLemon/SNES-CPUTest-SPC700/SBC/SPC700SBC.sfc",
+    "status": "PASS",
+    "oracle": "SPC700SBC.asm: final success self-loop PC $9A4A, terminal VRAM $FA72=PASS; no FAIL at defined result slots.",
+    "run": "spc_final",
+    "runtime": "FRAMES 2200 STATE 2 STOPPED 0 PC 9a4a PBR 0"
+  },
+  {
+    "id": "080",
+    "path": "snes-test-roms-master/Sour/SnesTests/dma_irq_test/dma_irq_test.sfc",
+    "status": "PASS",
+    "oracle": "All 19 displayed IRQ/NMI results match the expected hexadecimal values in Sour/SnesTests/dma_irq_test/README.md (including W16 cases).",
+    "run": "cp002",
+    "runtime": "FRAMES 120 STATE 2 STOPPED 0 PC 80a9 PBR 83"
+  },
+  {
+    "id": "081",
+    "path": "snes-test-roms-master/Sour/SnesTests/op_timing_test/op_timing_test_v2.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 80a9"
+  },
+  {
+    "id": "082",
+    "path": "snes-test-roms-master/Sour/SnesTests/timing_test/src/test.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "Timing measurements displayed; no accepted reference values established. CP002 evidence recorded separately; prior ledger runtime preserved.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 859d"
+  },
+  {
+    "id": "083",
+    "path": "snes-test-roms-master/Sour/SnesTests/timing_test/timing_test.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "Timing measurements displayed; no accepted reference values established. CP002 evidence recorded separately; prior ledger runtime preserved.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8579"
+  },
+  {
+    "id": "084",
+    "path": "snes-test-roms-master/VitorVilela7/SnesSpeedTest/speed_test_v51.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 7e06"
+  },
+  {
+    "id": "085",
+    "path": "snes-test-roms-master/absindx/SA1RamProtectionTest.sfc",
+    "status": "PASS",
+    "oracle": "SA1RamProtectionTest/README.md: TestFinished at $000000 = 1; screenshot RESULT PASSED.",
+    "run": "extra",
+    "runtime": "FRAMES 600 STATE 2 STOPPED 0 PC 80a2 PBR 0"
+  },
+  {
+    "id": "086",
+    "path": "snes-test-roms-master/absindx/SA1VersionCodeTest.sfc",
+    "status": "FAIL",
+    "oracle": "Rendered terminal RESULT: FAILED $23/$23 (SA-1 version code screen); WRAM byte 0 = 255.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8091"
+  },
+  {
+    "id": "087",
+    "path": "snes-test-roms-master/blargg-spc-6/spc_dsp6.sfc",
+    "status": "FAIL",
+    "oracle": "Rendered terminal report Failed 04 during DSP Echo/echo calc (600 frames).",
+    "run": "extra",
+    "runtime": "FRAMES 600 STATE 2 STOPPED 0 PC 808f PBR 0"
+  },
+  {
+    "id": "088",
+    "path": "snes-test-roms-master/blargg-spc-6/spc_mem_access_times.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "600-frame run red memory access table but no final verdict visible; source/terminal comparison required. CP002 evidence recorded separately; prior ledger runtime preserved.",
+    "run": "extra",
+    "runtime": "FRAMES 600 STATE 2 STOPPED 0 PC 8197 PBR 0"
+  },
+  {
+    "id": "089",
+    "path": "snes-test-roms-master/blargg-spc-6/spc_smp.sfc",
+    "status": "FAIL",
+    "oracle": "1200-frame run displays terminal Failed 02, checksum F70B76B7; intermediate 120-frame run was still executing.",
+    "run": "cp002",
+    "runtime": "FRAMES 1200 STATE 2 STOPPED 0 PC 8096 PBR 0"
+  },
+  {
+    "id": "090",
+    "path": "snes-test-roms-master/blargg-spc-6/spc_timer.sfc",
+    "status": "PASS",
+    "oracle": "Rendered terminal text PASSED TESTS (timer read vs write).",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8097"
+  },
+  {
+    "id": "091",
+    "path": "snes-test-roms-master/gilyon/cputest.sfc",
+    "status": "PASS",
+    "oracle": "Rendered terminal text Running tests... Success; test number 0649.",
+    "run": "extra",
+    "runtime": "FRAMES 600 STATE 2 STOPPED 0 PC 81a2 PBR 0"
+  },
+  {
+    "id": "092",
+    "path": "snes-test-roms-master/gilyon/spctest.sfc",
+    "status": "PASS",
+    "oracle": "Rendered terminal text Running tests... Success; test number 0527.",
+    "run": "extra",
+    "runtime": "FRAMES 600 STATE 2 STOPPED 0 PC 8060 PBR 0"
+  },
+  {
+    "id": "093",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blargg_2010-03-14/controller strobebehavior.smc",
+    "status": "PASS",
+    "oracle": "Controller strobe behavior: held B frames 120\u2013359, held A frames 240\u2013479, released B then A; final screen explicitly Passed.",
+    "run": "cp002",
+    "runtime": "FRAMES 600 STATE 2 STOPPED 0 PC 882b PBR 0"
+  },
+  {
+    "id": "094",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blargg_2010-03-14/exec_io_tests/1-test_exec_from_io.smc",
+    "status": "PASS",
+    "oracle": "Rendered explicit terminal Passed result after fresh execution; see lossless evidence PNG.",
+    "run": "cp002",
+    "runtime": "FRAMES 600 STATE 2 STOPPED 0 PC 882b PBR 0"
+  },
+  {
+    "id": "095",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blargg_2010-03-14/exec_io_tests/2-test_single_instr.smc",
+    "status": "PASS",
+    "oracle": "Rendered explicit terminal Passed result after fresh execution; see lossless evidence PNG.",
+    "run": "cp002",
+    "runtime": "FRAMES 600 STATE 2 STOPPED 0 PC 882b PBR 0"
+  },
+  {
+    "id": "096",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blargg_2010-03-14/exec_io_tests/3-test_write_disable.smc",
+    "status": "PASS",
+    "oracle": "Rendered explicit terminal Passed result after fresh execution; see lossless evidence PNG.",
+    "run": "cp002",
+    "runtime": "FRAMES 120 STATE 2 STOPPED 0 PC 882b PBR 0"
+  },
+  {
+    "id": "097",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blargg_2010-03-14/exec_io_tests/4-test_ram_disable.smc",
+    "status": "PASS",
+    "oracle": "Rendered explicit terminal Passed result after fresh execution; see lossless evidence PNG.",
+    "run": "cp002",
+    "runtime": "FRAMES 120 STATE 2 STOPPED 0 PC 882b PBR 0"
+  },
+  {
+    "id": "098",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blargg_2010-03-14/speed_2_freezes2.smc",
+    "status": "FAIL",
+    "oracle": "Rendered explicit terminal Failed result after fresh execution; see lossless evidence PNG.",
+    "run": "cp002",
+    "runtime": "FRAMES 120 STATE 2 STOPPED 0 PC 882b PBR 0"
+  },
+  {
+    "id": "099",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blargg_2010-03-14/test_ram_disable_ipl.smc",
+    "status": "PASS",
+    "oracle": "Rendered explicit terminal Passed result after fresh execution; see lossless evidence PNG.",
+    "run": "cp002",
+    "runtime": "FRAMES 120 STATE 2 STOPPED 0 PC 882b PBR 0"
+  },
+  {
+    "id": "100",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blargg_2010-03-14/test_speed.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 882b"
+  },
+  {
+    "id": "101",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blargg_2010-03-14/test_timer_speed.smc",
+    "status": "PASS",
+    "oracle": "Rendered explicit terminal Passed result after fresh execution; see lossless evidence PNG.",
+    "run": "cp002",
+    "runtime": "FRAMES 120 STATE 2 STOPPED 0 PC 882b PBR 0"
+  },
+  {
+    "id": "102",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blargg_2010-03-14/test_timer_speed2.smc",
+    "status": "PASS",
+    "oracle": "Rendered explicit terminal Passed result after fresh execution; see lossless evidence PNG.",
+    "run": "cp002",
+    "runtime": "FRAMES 120 STATE 2 STOPPED 0 PC 882b PBR 0"
+  },
+  {
+    "id": "103",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blargg_2010-03-14/test_timer_speed3.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 882b"
+  },
+  {
+    "id": "104",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blargg_2010-03-14/test_timer_speed_2.smc",
+    "status": "PASS",
+    "oracle": "Rendered explicit terminal Passed result after fresh execution; see lossless evidence PNG.",
+    "run": "cp002",
+    "runtime": "FRAMES 120 STATE 2 STOPPED 0 PC 882b PBR 0"
+  },
+  {
+    "id": "105",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blargg_2010-03-14/test_timer_stop.smc",
+    "status": "PASS",
+    "oracle": "Rendered explicit terminal Passed result after fresh execution; see lossless evidence PNG.",
+    "run": "cp002",
+    "runtime": "FRAMES 120 STATE 2 STOPPED 0 PC 882b PBR 0"
+  },
+  {
+    "id": "106",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blargg_2010-03-14/test_timer_stop2.smc",
+    "status": "PASS",
+    "oracle": "Rendered explicit terminal Passed result after fresh execution; see lossless evidence PNG.",
+    "run": "cp002",
+    "runtime": "FRAMES 120 STATE 2 STOPPED 0 PC 882b PBR 0"
+  },
+  {
+    "id": "107",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blargg_2010-03-14/timer_at_power_reset.smc",
+    "status": "FAIL",
+    "oracle": "Terminal Failed, printed value 0006.",
+    "run": "cp002",
+    "runtime": "FRAMES 120 STATE 2 STOPPED 0 PC 8827 PBR 0"
+  },
+  {
+    "id": "108",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blargg_near_cd_quality.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8acd"
+  },
+  {
+    "id": "109",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blargg_near_cd_quality2.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8acd"
+  },
+  {
+    "id": "110",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blobs/demo_irqtest.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 808e"
+  },
+  {
+    "id": "111",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blobs/demo_nmitest.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 803e"
+  },
+  {
+    "id": "112",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blobs/irq.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8037"
+  },
+  {
+    "id": "113",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blobs/memtest.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 819f"
+  },
+  {
+    "id": "114",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blobs/nmi.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8013"
+  },
+  {
+    "id": "115",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blobs/test_hdma.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8024"
+  },
+  {
+    "id": "116",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blobs/test_hdmasync.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8024"
+  },
+  {
+    "id": "117",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blobs/test_hdmatiming.smc",
+    "status": "FAIL",
+    "oracle": "snes-test-roms-master/jonasquinn-test-roms/test_hdma/test_hdmatiming.asm: explicit pass()/fail() color and STP; entire framebuffer RGB (255, 0, 0); exact-hash source mapping.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC 953d"
+  },
+  {
+    "id": "118",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blobs/test_irq.smc",
+    "status": "PASS",
+    "oracle": "snes-test-roms-master/jonasquinn-test-roms/snestest_082506/test_irq.asm: explicit pass()/fail() color and STP; entire framebuffer RGB (0, 0, 255); exact-hash source mapping.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC 841d"
+  },
+  {
+    "id": "119",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blobs/test_irq4200.smc",
+    "status": "PASS",
+    "oracle": "snes-test-roms-master/jonasquinn-test-roms/blobs/disassembly/test_irq4200.asm: explicit pass()/fail() color and STP; entire framebuffer RGB (0, 0, 255); exact-hash source mapping.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC 865e"
+  },
+  {
+    "id": "120",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blobs/test_irq4209.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8017"
+  },
+  {
+    "id": "121",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blobs/test_irqb.smc",
+    "status": "FAIL",
+    "oracle": "snes-test-roms-master/jonasquinn-test-roms/blobs/disassembly/test_irqb.asm: explicit pass()/fail() color and STP; entire framebuffer RGB (255, 0, 0); exact-hash source mapping.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC 84ed"
+  },
+  {
+    "id": "122",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/blobs/test_nmi.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC 896f"
+  },
+  {
+    "id": "123",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/color_halve_proof/demo.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8089"
+  },
+  {
+    "id": "124",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/cx4test/cx4test.sfc",
+    "status": "PASS",
+    "oracle": "CX4TEST.X65 executes seven checks then final loop; all seven named result rows display PASS (PC $812F).",
+    "run": "cp002",
+    "runtime": "FRAMES 1200 STATE 2 STOPPED 0 PC 812f PBR 0"
+  },
+  {
+    "id": "125",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/cx4test/cx4test.swc",
+    "status": "PASS",
+    "oracle": "CX4TEST.X65 executes seven checks then final loop; all seven named result rows display PASS (PC $812F).",
+    "run": "cp002",
+    "runtime": "FRAMES 1200 STATE 2 STOPPED 0 PC 812f PBR 0"
+  },
+  {
+    "id": "126",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/hdma_midframe/demo.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 803d"
+  },
+  {
+    "id": "127",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/muldiv_tests/div_behavior.smc",
+    "status": "PASS",
+    "oracle": "Rendered explicit terminal Passed result after fresh execution; see lossless evidence PNG.",
+    "run": "cp002",
+    "runtime": "FRAMES 120 STATE 2 STOPPED 0 PC a36 PBR 0"
+  },
+  {
+    "id": "128",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/muldiv_tests/div_timing.smc",
+    "status": "PASS",
+    "oracle": "Rendered explicit terminal Passed result after fresh execution; see lossless evidence PNG.",
+    "run": "cp002",
+    "runtime": "FRAMES 120 STATE 2 STOPPED 0 PC a36 PBR 0"
+  },
+  {
+    "id": "129",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/muldiv_tests/mul_behavior.smc",
+    "status": "PASS",
+    "oracle": "Rendered explicit terminal Passed result after fresh execution; see lossless evidence PNG.",
+    "run": "cp002",
+    "runtime": "FRAMES 120 STATE 2 STOPPED 0 PC a36 PBR 0"
+  },
+  {
+    "id": "130",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/muldiv_tests/mul_timing.smc",
+    "status": "PASS",
+    "oracle": "Rendered explicit terminal Passed result after fresh execution; see lossless evidence PNG.",
+    "run": "cp002",
+    "runtime": "FRAMES 120 STATE 2 STOPPED 0 PC a36 PBR 0"
+  },
+  {
+    "id": "131",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/nmi_irq/demo_irq.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 808e"
+  },
+  {
+    "id": "132",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/nmi_irq/demo_nmi.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8059"
+  },
+  {
+    "id": "133",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/nmi_irq/nmi.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8013"
+  },
+  {
+    "id": "134",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/nmi_irq/nmi_pf/demo_nmitest.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8059"
+  },
+  {
+    "id": "135",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/nmi_irq/nmi_pf/test_nmi.smc",
+    "status": "PASS",
+    "oracle": "snes-test-roms-master/jonasquinn-test-roms/nmi_irq/nmi_pf/test_nmi.asm: explicit pass()/fail() color and STP; entire framebuffer RGB (0, 0, 255); exact-hash source mapping.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC 88ed"
+  },
+  {
+    "id": "136",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/old/emode/EMODE.SMC",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8220"
+  },
+  {
+    "id": "137",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/old/intro/INTRO.FIG",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 811b"
+  },
+  {
+    "id": "138",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/old/intro/intro.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 811b"
+  },
+  {
+    "id": "139",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/old/reset/RESET.FIG",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 80fe"
+  },
+  {
+    "id": "140",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/old/reset/reset.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 80fe"
+  },
+  {
+    "id": "141",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/rto/rto.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 80ac"
+  },
+  {
+    "id": "142",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/snes_adc_sbc/test_adc.smc",
+    "status": "PASS",
+    "oracle": "Rendered explicit terminal Passed result after fresh execution; see lossless evidence PNG. ADC/SBC suite author README describes tested operand/flag combinations; 1800 frames allowed completion.",
+    "run": "cp002",
+    "runtime": "FRAMES 1800 STATE 2 STOPPED 0 PC 8823 PBR 0"
+  },
+  {
+    "id": "143",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/snes_adc_sbc/test_adc_16.smc",
+    "status": "PASS",
+    "oracle": "Rendered explicit terminal Passed result after fresh execution; see lossless evidence PNG. ADC/SBC suite author README describes tested operand/flag combinations; 1800 frames allowed completion.",
+    "run": "cp002",
+    "runtime": "FRAMES 1800 STATE 2 STOPPED 0 PC 8823 PBR 0"
+  },
+  {
+    "id": "144",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/snes_adc_sbc/test_sbc.smc",
+    "status": "PASS",
+    "oracle": "Rendered explicit terminal Passed result after fresh execution; see lossless evidence PNG. ADC/SBC suite author README describes tested operand/flag combinations; 1800 frames allowed completion.",
+    "run": "cp002",
+    "runtime": "FRAMES 1800 STATE 2 STOPPED 0 PC 8823 PBR 0"
+  },
+  {
+    "id": "145",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/snes_adc_sbc/test_sbc_16.smc",
+    "status": "PASS",
+    "oracle": "Rendered explicit terminal Passed result after fresh execution; see lossless evidence PNG. ADC/SBC suite author README describes tested operand/flag combinations; 1800 frames allowed completion.",
+    "run": "cp002",
+    "runtime": "FRAMES 1800 STATE 2 STOPPED 0 PC 8823 PBR 0"
+  },
+  {
+    "id": "146",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/snes_mul_div_timing/div_timing.smc",
+    "status": "PASS",
+    "oracle": "Rendered explicit terminal Passed result after fresh execution; see lossless evidence PNG.",
+    "run": "cp002",
+    "runtime": "FRAMES 120 STATE 2 STOPPED 0 PC 8823 PBR 0"
+  },
+  {
+    "id": "147",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/snes_mul_div_timing/mul_timing.smc",
+    "status": "FAIL",
+    "oracle": "Terminal Failed, printed checksum 05D14DA4.",
+    "run": "cp002",
+    "runtime": "FRAMES 120 STATE 2 STOPPED 0 PC 8823 PBR 0"
+  },
+  {
+    "id": "148",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/snes_test_tsc.smc",
+    "status": "PASS",
+    "oracle": "Rendered explicit terminal Passed result after fresh execution; see lossless evidence PNG.",
+    "run": "cp002",
+    "runtime": "FRAMES 120 STATE 2 STOPPED 0 PC a39 PBR 0"
+  },
+  {
+    "id": "149",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/snestest_082506/oamtest1/test.fig",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8021"
+  },
+  {
+    "id": "150",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/snestest_082506/oamtest2/test.fig",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8024"
+  },
+  {
+    "id": "151",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/snestest_082506/test_dma.smc",
+    "status": "PASS",
+    "oracle": "snes-test-roms-master/jonasquinn-test-roms/snestest_082506/test_dma.asm: explicit pass()/fail() color and STP; entire framebuffer RGB (0, 0, 255); exact-hash source mapping.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC c098"
+  },
+  {
+    "id": "152",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/snestest_082506/test_dot_timing.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 81f0"
+  },
+  {
+    "id": "153",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/snestest_082506/test_hdma.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8024"
+  },
+  {
+    "id": "154",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/snestest_082506/test_irq.smc",
+    "status": "PASS",
+    "oracle": "snes-test-roms-master/jonasquinn-test-roms/snestest_082506/test_irq.asm: explicit pass()/fail() color and STP; entire framebuffer RGB (0, 0, 255); exact-hash source mapping.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC 841d"
+  },
+  {
+    "id": "155",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/snestest_082506/test_nmi.smc",
+    "status": "PASS",
+    "oracle": "snes-test-roms-master/jonasquinn-test-roms/snestest_082506/test_nmi.asm: explicit pass()/fail() color and STP; entire framebuffer RGB (0, 0, 255); exact-hash source mapping.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC 8967"
+  },
+  {
+    "id": "156",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/snestest_082506/test_oam.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 81ed"
+  },
+  {
+    "id": "157",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/snestest_082506/test_opt.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8120"
+  },
+  {
+    "id": "158",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/snestest_082506/test_vram.smc",
+    "status": "PASS",
+    "oracle": "snes-test-roms-master/jonasquinn-test-roms/snestest_082506/test_vram.asm: explicit pass()/fail() color and STP; entire framebuffer RGB (0, 0, 255); exact-hash source mapping.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC 8241"
+  },
+  {
+    "id": "159",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/snestest_082506/test_vram_timing.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 81ed"
+  },
+  {
+    "id": "160",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/test_adc_sbc/test_adc.smc",
+    "status": "PASS",
+    "oracle": "Rendered explicit terminal Passed result after fresh execution; see lossless evidence PNG. ADC/SBC suite author README describes tested operand/flag combinations; 1800 frames allowed completion.",
+    "run": "cp002",
+    "runtime": "FRAMES 1800 STATE 2 STOPPED 0 PC 86e6 PBR 0"
+  },
+  {
+    "id": "161",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/test_adc_sbc/test_sbc.smc",
+    "status": "PASS",
+    "oracle": "Rendered explicit terminal Passed result after fresh execution; see lossless evidence PNG. ADC/SBC suite author README describes tested operand/flag combinations; 1800 frames allowed completion.",
+    "run": "cp002",
+    "runtime": "FRAMES 1800 STATE 2 STOPPED 0 PC 86e6 PBR 0"
+  },
+  {
+    "id": "162",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/test_dmatiming/demo.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 826a"
+  },
+  {
+    "id": "163",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/test_dmavalid_v01/test_dmavalid.smc",
+    "status": "PASS",
+    "oracle": "snes-test-roms-master/jonasquinn-test-roms/test_dmavalid_v01/test_dmavalid.asm: explicit pass()/fail() color and STP; entire framebuffer RGB (0, 0, 255); exact-hash source mapping.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC 835a"
+  },
+  {
+    "id": "164",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/test_hdma/test_hdmasync.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8024"
+  },
+  {
+    "id": "165",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/test_hdma/test_hdmatiming.smc",
+    "status": "FAIL",
+    "oracle": "snes-test-roms-master/jonasquinn-test-roms/test_hdma/test_hdmatiming.asm: explicit pass()/fail() color and STP; entire framebuffer RGB (255, 0, 0); exact-hash source mapping.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC 953d"
+  },
+  {
+    "id": "166",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/test_hdmadisable/test_hdmadisable.smc",
+    "status": "PASS",
+    "oracle": "snes-test-roms-master/jonasquinn-test-roms/test_hdmadisable/test_hdmadisable.asm: explicit pass()/fail() color and STP; entire framebuffer RGB (0, 0, 255); exact-hash source mapping.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC 82ab"
+  },
+  {
+    "id": "167",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/test_hdmasync/test_hdmasync.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8024"
+  },
+  {
+    "id": "168",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/test_math/test_math.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "Blue STP indicates dump completed, not accuracy: compare generated SRAM to provided result dumps. CP002 evidence recorded separately; prior ledger runtime preserved.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC 88a3"
+  },
+  {
+    "id": "169",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/test_mdrhdma/test_dma.smc",
+    "status": "PASS",
+    "oracle": "snes-test-roms-master/jonasquinn-test-roms/snestest_082506/test_dma.asm: explicit pass()/fail() color and STP; entire framebuffer RGB (0, 0, 255); exact-hash source mapping.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC c098"
+  },
+  {
+    "id": "170",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/test_mdrhdma/test_dmasync.smc",
+    "status": "PASS",
+    "oracle": "snes-test-roms-master/jonasquinn-test-roms/test_mdrhdma/test_dmasync.asm: explicit pass()/fail() color and STP; entire framebuffer RGB (0, 0, 255); exact-hash source mapping.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC 81f0"
+  },
+  {
+    "id": "171",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/test_mdrhdma/test_dmavalid.smc",
+    "status": "PASS",
+    "oracle": "snes-test-roms-master/jonasquinn-test-roms/test_mdrhdma/test_dmavalid.asm: explicit pass()/fail() color and STP; entire framebuffer RGB (0, 0, 255); exact-hash source mapping.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC 835a"
+  },
+  {
+    "id": "172",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/test_mdrhdma/test_hdma.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8024"
+  },
+  {
+    "id": "173",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/test_mdrhdma/test_hdmasync.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8024"
+  },
+  {
+    "id": "174",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/test_mdrhdma/test_hdmatiming.smc",
+    "status": "FAIL",
+    "oracle": "snes-test-roms-master/jonasquinn-test-roms/test_hdma/test_hdmatiming.asm: explicit pass()/fail() color and STP; entire framebuffer RGB (255, 0, 0); exact-hash source mapping.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC 953d"
+  },
+  {
+    "id": "175",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/test_mdrhdma/test_mdrhdma.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 814e"
+  },
+  {
+    "id": "176",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/test_mdrhdma2/test_mdrhdma.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 829d"
+  },
+  {
+    "id": "177",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/test_mul/test_mul.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "Blue STP indicates dump completed, not accuracy: compare generated SRAM to supplied hardware results. CP002 evidence recorded separately; prior ledger runtime preserved.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC 8340"
+  },
+  {
+    "id": "178",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/test_oam/test_oam.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 81ed"
+  },
+  {
+    "id": "179",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/test_ppu/test_hello.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9836"
+  },
+  {
+    "id": "180",
+    "path": "snes-test-roms-master/jonasquinn-test-roms/test_ppu/test_noise.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "60-frame run host timeout; one-frame retry completed; no diagnostic result. Investigate slow/hanging frame or test-specific timing.",
+    "run": "extra",
+    "runtime": "FRAMES 1 STATE 2 STOPPED 0 PC 812d PBR 0"
+  },
+  {
+    "id": "181",
+    "path": "snes-test-roms-master/ladida-lol/Ladida_lol.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 809f"
+  },
+  {
+    "id": "182",
+    "path": "snes-test-roms-master/lidnariq-ppu-bus-activity/ppubusact.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8220"
+  },
+  {
+    "id": "183",
+    "path": "snes-test-roms-master/lidnariq-smp-clock-speed-measurement/smpspeed.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 828f"
+  },
+  {
+    "id": "184",
+    "path": "snes-test-roms-master/tepples-tellinglys/tellinglys.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 801f"
+  },
+  {
+    "id": "185",
+    "path": "snes-test-roms-master/tukuyomi-bsnes-tests/demo_irqtest.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 808e"
+  },
+  {
+    "id": "186",
+    "path": "snes-test-roms-master/tukuyomi-bsnes-tests/demo_mode3.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8087"
+  },
+  {
+    "id": "187",
+    "path": "snes-test-roms-master/tukuyomi-bsnes-tests/demo_nmitest.smc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8059"
+  },
+  {
+    "id": "188",
+    "path": "snes-test-roms-master/tukuyomi-bsnes-tests/test_irq.smc",
+    "status": "PASS",
+    "oracle": "snes-test-roms-master/jonasquinn-test-roms/snestest_082506/test_irq.asm: explicit pass()/fail() color and STP; entire framebuffer RGB (0, 0, 255); exact-hash source mapping.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC 841d"
+  },
+  {
+    "id": "189",
+    "path": "snes-test-roms-master/tukuyomi-bsnes-tests/test_irq4200.smc",
+    "status": "PASS",
+    "oracle": "snes-test-roms-master/jonasquinn-test-roms/blobs/disassembly/test_irq4200.asm: explicit pass()/fail() color and STP; entire framebuffer RGB (0, 0, 255); exact-hash source mapping.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC 865e"
+  },
+  {
+    "id": "190",
+    "path": "snes-test-roms-master/tukuyomi-bsnes-tests/test_nmi.smc",
+    "status": "PASS",
+    "oracle": "snes-test-roms-master/jonasquinn-test-roms/snestest_082506/test_nmi.asm: explicit pass()/fail() color and STP; entire framebuffer RGB (0, 0, 255); exact-hash source mapping.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 1 PC 8967"
+  },
+  {
+    "id": "191",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/hdma-2100-glitch-2ch-0a.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8306"
+  },
+  {
+    "id": "192",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/hdma-2100-glitch-2ch-81.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8306"
+  },
+  {
+    "id": "193",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/hdma-2100-glitch.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 82f1"
+  },
+  {
+    "id": "194",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/hdma-21ff-2100-0f-glitch.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 82f1"
+  },
+  {
+    "id": "195",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/hdma-21ff-2100-glitch.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 82f1"
+  },
+  {
+    "id": "196",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/hdma-21ff-glitch.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 82f1"
+  },
+  {
+    "id": "197",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/hdmaen_latch_test.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8069"
+  },
+  {
+    "id": "198",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/hdmaen_latch_test_2.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 807e"
+  },
+  {
+    "id": "199",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/inidisp_brightness_delay.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 821a"
+  },
+  {
+    "id": "200",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/inidisp_d7_glitch_test.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9f07"
+  },
+  {
+    "id": "201",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/inidisp_enable_display_mid_frame.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 8204"
+  },
+  {
+    "id": "202",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/inidisp_forgot_to_force_blank.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 82a6"
+  },
+  {
+    "id": "203",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/inidisp_hammer_0f.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9ee1"
+  },
+  {
+    "id": "204",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/inidisp_hammer_0f00.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9ee2"
+  },
+  {
+    "id": "205",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/inidisp_hammer_0f0f.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9ee2"
+  },
+  {
+    "id": "206",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/inidisp_hammer_0f8f.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9edf"
+  },
+  {
+    "id": "207",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/inidisp_hammer_0f8f_fast.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9ee2"
+  },
+  {
+    "id": "208",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/inidisp_hammer_0f_long.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9ee1"
+  },
+  {
+    "id": "209",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/inidisp_hammer_8f0f.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 9edf"
+  },
+  {
+    "id": "210",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/scpu-a-dma-bug-1.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 82aa"
+  },
+  {
+    "id": "211",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/scpu-a-dma-bug-2.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 82aa"
+  },
+  {
+    "id": "212",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/scpu-a-dma-bug-3.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 82aa"
+  },
+  {
+    "id": "213",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/scpu-a-dma-bug-5.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 82aa"
+  },
+  {
+    "id": "214",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/scpu-a-dma-bug-ch0.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 82aa"
+  },
+  {
+    "id": "215",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/scpu-a-dma-bug-fix.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 82aa"
+  },
+  {
+    "id": "216",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/scpu-a-dma-bug-fix2.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 82aa"
+  },
+  {
+    "id": "217",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/scpu-a-dma-bug-r2.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 82aa"
+  },
+  {
+    "id": "218",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/scpu-a-dma-bug-strange.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 82aa"
+  },
+  {
+    "id": "219",
+    "path": "snes-test-roms-master/undisbeliever-inidisp/scpu-a-dma-bug-two-regs.sfc",
+    "status": "UNVERIFIED",
+    "oracle": "No author-defined terminal outcome established during CP001; inspect source/reference and add required inputs or longer run.",
+    "run": "sweep",
+    "runtime": "FRAMES 60 STATE 2 STOPPED 0 PC 82aa"
+  }
+]

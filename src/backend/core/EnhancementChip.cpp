@@ -258,9 +258,28 @@ void EnhancementChip::write48(std::vector<u8>& m, std::size_t a, s64 v) {
 bool EnhancementChip::isDspPort(u32 address) const {
     const u8 bank = static_cast<u8>(address >> 16);
     const u16 offset = static_cast<u16>(address);
+    // Large LoROM DSP-1 boards decode their coprocessor in banks 60-6F/E0-EF.
+    // Keep the legacy decoder for other boards until independently validated.
+    if ((mapMode_ & 0x0Fu) == 0u && dspVariant_ == 1u && romSize_ > 0x100000u) {
+        const u8 mirror = bank & 0x7Fu;
+        return mirror >= 0x60u && mirror <= 0x6Fu && offset < 0x8000u;
+    }
+    // Mode 21 DSP-1 boards: $00-1F/$80-9F:6000-7FFF only.
+    // $20-3F/$A0-BF:6000-7FFF is the separate SRAM window, when fitted.
+    if ((mapMode_ & 0x0Fu) == 1u && dspVariant_ == 1u)
+        return (bank & 0x7Fu) <= 0x1Fu && offset >= 0x6000u && offset < 0x8000u;
     const bool system = bank <= 0x3Fu || (bank >= 0x80u && bank <= 0xBFu);
     if (system && offset >= 0x6000u && offset <= 0x7FFFu) return true;
     return ((bank >= 0x20u && bank <= 0x3Fu) || (bank >= 0xA0u && bank <= 0xBFu)) && offset >= 0x8000u;
+}
+
+bool EnhancementChip::isDspStatusPort(u32 address) const {
+    // Synchronous command implementation is immediately ready; status reads
+    // must not consume DR output. Mode 21 selects SR with A12.
+    if ((mapMode_ & 0x0Fu) == 1u && dspVariant_ == 1u)
+        return (static_cast<u16>(address) & 0x1000u) != 0;
+    return (mapMode_ & 0x0Fu) == 0u && dspVariant_ == 1u && romSize_ > 0x100000u
+        && (static_cast<u16>(address) & 0x4000u) != 0;
 }
 
 unsigned EnhancementChip::dspExpectedBytes(u8 command) const {
@@ -1764,10 +1783,10 @@ bool EnhancementChip::writeSpc7110(u32 address, u8 value, const std::vector<u8>&
 }
 
 bool EnhancementChip::read(u32 address,const std::vector<u8>& rom,std::vector<u8>& cartridgeRam,u8& value){
-    switch(kind_){case DSP:if(isDspPort(address)){if(dspOutput_.empty())value=0xFFu;else{value=dspOutput_.front();dspOutput_.pop_front();}return true;}break;case CX4:return readCx4(address,value);case SA1:return readSa1(address,rom,cartridgeRam,value);case SuperFX:return readSuperFx(address,rom,cartridgeRam,value);case SDD1:return readSdd1(address,rom,value);case SPC7110:case SPC7110RTC:return readSpc7110(address,rom,cartridgeRam,value);default:break;}return false;}
+    switch(kind_){case DSP:if(isDspPort(address)){if(isDspStatusPort(address)){value=0x80u;return true;}if(dspOutput_.empty())value=0xFFu;else{value=dspOutput_.front();dspOutput_.pop_front();}return true;}break;case CX4:return readCx4(address,value);case SA1:return readSa1(address,rom,cartridgeRam,value);case SuperFX:return readSuperFx(address,rom,cartridgeRam,value);case SDD1:return readSdd1(address,rom,value);case SPC7110:case SPC7110RTC:return readSpc7110(address,rom,cartridgeRam,value);default:break;}return false;}
 
 bool EnhancementChip::write(u32 address,u8 value,const std::vector<u8>& rom,std::vector<u8>& cartridgeRam,bool& ramDirty){
-    switch(kind_){case DSP:if(isDspPort(address)){if(dspExpected_==0u){dspCommand_=value;dspStage_=0u;dspExpected_=dspExpectedBytes(value);dspInput_.clear();if(dspExpected_==0u){executeDspCommand();dspExpected_=0u;}}else{dspInput_.push_back(value);if(dspInput_.size()>=dspExpected_){const bool complete=executeDspCommand();dspInput_.clear();if(complete){dspExpected_=0u;dspStage_=0u;}}}return true;}break;case CX4:return writeCx4(address,value,rom);case SA1:return writeSa1(address,value,rom,cartridgeRam,ramDirty);case SuperFX:return writeSuperFx(address,value,cartridgeRam,ramDirty);case SDD1:return writeSdd1(address,value);case SPC7110:case SPC7110RTC:return writeSpc7110(address,value,rom,cartridgeRam,ramDirty);default:break;}return false;}
+    switch(kind_){case DSP:if(isDspPort(address)){if(isDspStatusPort(address))return true;if(dspExpected_==0u){dspCommand_=value;dspStage_=0u;dspExpected_=dspExpectedBytes(value);dspInput_.clear();if(dspExpected_==0u){executeDspCommand();dspExpected_=0u;}}else{dspInput_.push_back(value);if(dspInput_.size()>=dspExpected_){const bool complete=executeDspCommand();dspInput_.clear();if(complete){dspExpected_=0u;dspStage_=0u;}}}return true;}break;case CX4:return writeCx4(address,value,rom);case SA1:return writeSa1(address,value,rom,cartridgeRam,ramDirty);case SuperFX:return writeSuperFx(address,value,cartridgeRam,ramDirty);case SDD1:return writeSdd1(address,value);case SPC7110:case SPC7110RTC:return writeSpc7110(address,value,rom,cartridgeRam,ramDirty);default:break;}return false;}
 
 void EnhancementChip::beginDma(unsigned channel,u32 sourceAddress,unsigned length){
     if(kind_!=SDD1||channel>=8u)return;

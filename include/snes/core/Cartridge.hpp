@@ -3,6 +3,10 @@
 
 #include <string>
 #include <vector>
+#include <optional>
+#include "snes/core/PowerFestBoard.hpp"
+#include "snes/core/Upd96050.hpp"
+#include "snes/core/XBandBoard.hpp"
 #include "snes/Types.hpp"
 #include "snes/core/Component.hpp"
 #include "snes/core/EnhancementChip.hpp"
@@ -32,7 +36,9 @@ public:
         EnhancementSRTC,
         EnhancementSETA,
         EnhancementBSX,
-        EnhancementUnknown
+        EnhancementUnknown,
+        EnhancementPowerFest,
+        EnhancementXBand
     };
 
     // User-facing compatibility is deliberately more precise than the old
@@ -59,6 +65,7 @@ public:
         u16 complement;
         bool checksumPairValid;
         bool inferredMapping;
+        bool inferredRamSize; // conservative plain RAM-board capacity when header size is invalid
         std::size_t headerOffset;
     };
 
@@ -66,9 +73,13 @@ public:
     void reset();
     bool loadFromFile(const std::string& path, std::string& error,
                       const std::string& savePathBase = std::string());
+    // Explicit experimental four-chip loading; does not alter normal file detection.
+    bool loadPowerFest(PowerFestBoard::Chips chips, std::string& error, unsigned minutes = 6);
+    const Upd96050* st010() const { return st010_ ? &*st010_ : nullptr; }
+    const PowerFestBoard* powerFestBoard() const { return eventBoard_ ? &*eventBoard_ : nullptr; }
     void unload();
 
-    u8 read(u32 address) const;
+    u8 read(u32 address, u8 openBus = 0xff) const;
     void write(u32 address, u8 value);
     void step(unsigned masterClocks);
     void beginDma(unsigned channel, u32 sourceAddress, unsigned length);
@@ -133,6 +144,9 @@ private:
     u8 obc1Address_;
     u8 obc1Shift_;
     mutable EnhancementChip enhancementChip_;
+    std::optional<PowerFestBoard> eventBoard_;
+    mutable std::optional<Upd96050> st010_;
+    std::optional<XBandBoard> xband_;
 };
 
 const char* mappingName(Cartridge::Mapping mapping);

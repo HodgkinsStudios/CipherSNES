@@ -466,7 +466,12 @@ u16 CPU65816::opDec(u16 value, bool eight) { value = static_cast<u16>((value - 1
 
 unsigned CPU65816::step() {
     if (stopped_) { ++cycles_; return 1; }
-    if (nmiPending_ && (!instructionNmiPollEnabled_ || sampledInstructionNmi_)) {
+    // WAI stops opcode fetches. An interrupt arriving during the last idle
+    // clocks must wake and (if eligible) vector before fetching the next
+    // opcode, even when the normal instruction-boundary poll missed it.
+    const bool waking = waiting_ && (nmiPending_ || irqPending_ || sampledInstructionIrq_);
+    if (waking) waiting_ = false;
+    if (nmiPending_ && (waking || !instructionNmiPollEnabled_ || sampledInstructionNmi_)) {
         nmiPending_ = false;
         sampledInstructionNmi_ = false;
         interrupt(emulationMode_ ? 0x00FFFAu : 0x00FFEAu, false);
@@ -474,7 +479,8 @@ unsigned CPU65816::step() {
         cycles_ += used;
         return used;
     }
-    if (instructionIrqPollEnabled_ ? sampledInstructionIrq_ : (irqPending_ && !flag(IrqDisable))) {
+    if ((waking && irqPending_ && !flag(IrqDisable)) ||
+        (instructionIrqPollEnabled_ ? sampledInstructionIrq_ : (irqPending_ && !flag(IrqDisable)))) {
         interrupt(emulationMode_ ? 0x00FFFEu : 0x00FFEEu, false);
         const unsigned used = emulationMode_ ? 7u : 8u;
         cycles_ += used;
@@ -854,7 +860,7 @@ unsigned CPU65816::step() {
     return used;
 }
 
-void CPU65816::requestNmi() { nmiPending_ = true; waiting_ = false; }
+void CPU65816::requestNmi() { nmiPending_ = true; }
 void CPU65816::setInstructionIrqPollEnabled(bool enabled) { instructionIrqPollEnabled_ = enabled; }
 void CPU65816::latchInstructionIrqPoll(bool asserted) { sampledInstructionIrq_ = asserted && !flag(IrqDisable); }
 bool CPU65816::latchedInstructionIrqPending() const { return sampledInstructionIrq_; }
@@ -864,7 +870,6 @@ bool CPU65816::latchedInstructionNmiPending() const { return sampledInstructionN
 void CPU65816::requestIrq() { setIrqLine(true); }
 void CPU65816::setIrqLine(bool asserted) {
     irqPending_ = asserted;
-    if (asserted) waiting_ = false;
 }
 u16 CPU65816::a() const { return a_; }
 u16 CPU65816::x() const { return x_; }

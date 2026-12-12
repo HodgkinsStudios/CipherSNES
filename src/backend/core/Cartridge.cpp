@@ -10,7 +10,7 @@ namespace snes {
 Cartridge::HeaderInfo::HeaderInfo()
     : title(), mapping(MappingUnknown), mapMode(0), cartridgeType(0),
       romSizeCode(0), ramSizeCode(0), regionCode(0), checksum(0),
-      complement(0), checksumPairValid(false), inferredMapping(false), headerOffset(0) {}
+      complement(0), checksumPairValid(false), inferredMapping(false), inferredRamSize(false), headerOffset(0) {}
 
 Cartridge::Cartridge()
     : loaded_(false), hadCopierHeader_(false), wasInterleaved_(false), ramDirty_(false), path_(), savePathBase_(), fileName_(),
@@ -19,6 +19,9 @@ Cartridge::Cartridge()
 
 void Cartridge::reset() {
     enhancementChip_.rebindRuntime();
+    if (eventBoard_) { eventBoard_->reset(); enhancementChip_.reset(); }
+    if (st010_) st010_->reset();
+    if (xband_) xband_->reset();
     if (obc1Enabled_ && sram_.size() >= 0x2000u) {
         obc1Base_ = (sram_[0x1FF5u] & 1u) ? 0x1800u : 0x1C00u;
         obc1Address_ = static_cast<u8>(sram_[0x1FF6u] & 0x7Fu);
@@ -83,7 +86,22 @@ int Cartridge::scoreHeader(const HeaderInfo& h) const {
         switch (op) {
             case 0x78u: case 0x18u: case 0x5Cu: case 0x4Cu:
             case 0xE2u: case 0xC2u: case 0x9Cu: case 0xD8u:
-            case 0x4Bu: case 0xA9u: return 40;
+            case 0x4Bu: case 0xA9u: {
+                // A development image may have a completely empty metadata
+                // block but a real interrupt-vector table. A superficially
+                // valid metadata block elsewhere in program data must not
+                // outweigh a complete, executable vector table. Require all
+                // eight active non-reset vectors, not merely a boot opcode.
+                unsigned valid = 0;
+                for (unsigned v : {0x24u,0x26u,0x28u,0x2Au,0x2Eu,0x34u,0x3Au,0x3Eu}) {
+                    const u16 target = static_cast<u16>(rom_[h.headerOffset+v] |
+                        (static_cast<u16>(rom_[h.headerOffset+v+1u]) << 8));
+                    const std::size_t pos = h.headerOffset - 0x7FC0u + (target & 0x7FFFu);
+                    if (target >= 0x8000u && target != 0xFFFFu && pos < rom_.size() &&
+                        rom_[pos] != 0u && rom_[pos] != 0xFFu && rom_[pos] != 0xDBu) ++valid;
+                }
+                return valid == 8u ? 68 : 40;
+            }
             default: return (h.cartridgeType == 0u && op != 0xFFu && op != 0x00u && op != 0xDBu) ? 12 : -10000;
         }
     }
@@ -95,9 +113,20 @@ int Cartridge::scoreHeader(const HeaderInfo& h) const {
     score += static_cast<int>(h.title.size());
 
     const u8 mode = static_cast<u8>(h.mapMode & 0x2Fu);
-    if (h.mapping == MappingLoROM && (mode == 0x20u || mode == 0x22u || mode == 0x23u)) score += 8;
-    if (h.mapping == MappingHiROM && (mode == 0x21u)) score += 8;
-    if (h.mapping == MappingExHiROM && (mode == 0x25u)) score += 10;
+    const bool modeMatches =
+        (h.mapping == MappingLoROM && (mode == 0x20u || mode == 0x22u || mode == 0x23u)) ||
+        (h.mapping == MappingHiROM && mode == 0x21u) ||
+        (h.mapping == MappingExHiROM && mode == 0x25u);
+    if (modeMatches) score += h.mapping == MappingExHiROM ? 10 : 8;
+    // A long, printable-looking string may be accidental code/data. When
+    // the map byte disagrees with the location AND checksum metadata is
+    // absent, do not let the padded title outweigh an executable header.
+    else if (!h.checksumPairValid) score -= 12;
+    switch (op) {
+        case 0x78u: case 0x18u: case 0x38u: case 0x5Cu: case 0x4Cu:
+        case 0xC2u: case 0xE2u: case 0xD8u: score += 8; break;
+        default: break;
+    }
     if (h.romSizeCode >= 8u && h.romSizeCode <= 0x0Eu) score += 2;
     if (h.ramSizeCode <= 0x0Du) score += 1;
     if (h.regionCode <= 0x14u) score += 1;
@@ -116,6 +145,13 @@ Cartridge::Enhancement Cartridge::detectEnhancement() const {
     // commercial SNES software.  Detection is intentionally conservative: a
     // known unsupported processor is rejected instead of being mis-mapped as
     // a normal LoROM/HiROM cartridge and producing an unexplained black screen.
+    // XBND is the published extended hardware identifier for the XBAND BIOS.
+    // Its nominal HiROM type 02 does not describe the modem board's decoder.
+    if (!header_.inferredMapping && header_.checksumPairValid &&
+        header_.mapping == MappingHiROM && type == 2 && rom_.size() == 0x100000 &&
+        header_.headerOffset >= 16 && rom_[header_.headerOffset+0x1a] == 0x33 &&
+        std::memcmp(rom_.data()+header_.headerOffset-14,"XBND",4)==0)
+        return EnhancementXBand;
     if (type == 0x25u) return EnhancementOBC1;
     if (map == 0x23u || type == 0x34u || type == 0x35u) return EnhancementSA1;
     if (map == 0x22u || type == 0x13u || type == 0x14u || type == 0x15u || type == 0x1Au)
@@ -278,6 +314,26 @@ bool Cartridge::loadFromFile(const std::string& path, std::string& error, const 
     enhancementChip_.configure(chipKind, header_.mapMode, header_.cartridgeType,
                                header_.title, rom_.size(), sram_.size());
 
+    if (enhancement_ == EnhancementSETA && header_.mapping == MappingLoROM &&
+        header_.headerOffset >= 1 && rom_[header_.headerOffset - 1] == 1) {
+        // Explicit board selection by sidecar name, never a title-specific patch.
+        // Packed 24-bit program + 16-bit data, both little-endian.
+        std::ifstream firmware(path + ".st010.rom", std::ios::binary | std::ios::ate);
+        if (!firmware || firmware.tellg() != static_cast<std::streamoff>(Upd96050::FirmwareSize)) {
+            error = "ST010/ST011 board requires an explicitly supplied 53248-byte little-endian ST010 firmware sidecar (<ROM path>.st010.rom). ST011 is not supported.";
+            unload(); return false;
+        }
+        std::vector<u8> bytes(Upd96050::FirmwareSize);
+        firmware.seekg(0);
+        if (!firmware.read(reinterpret_cast<char*>(bytes.data()), bytes.size())) {
+            error = "Incomplete ST010 firmware read."; unload(); return false;
+        }
+        st010_.emplace();
+        if (!st010_->loadFirmware(bytes)) {
+            error = "Invalid ST010 firmware image."; unload(); return false;
+        }
+    }
+
     if (!enhancementSupported()) {
         error = std::string("This ROM requires the ") + enhancementName() +
                 " cartridge processor, which is not implemented in this build. "
@@ -296,15 +352,56 @@ bool Cartridge::loadFromFile(const std::string& path, std::string& error, const 
     std::size_t ramSize = 0;
     if (header_.ramSizeCode != 0 && header_.ramSizeCode < 16)
         ramSize = static_cast<std::size_t>(1024u) << header_.ramSizeCode;
+    // Cartridge type explicitly declares ordinary SRAM, but an invalid
+    // capacity exponent cannot describe a physical SRAM device. Model the
+    // minimum standard 16-kbit SRAM board in this ambiguous case. Preserve
+    // raw metadata; never infer RAM from a ROM-only or uncertain header.
+    if (header_.ramSizeCode >= 16 && !header_.inferredMapping &&
+        header_.checksumPairValid && enhancement_ == EnhancementNone &&
+        (header_.cartridgeType == 1 || header_.cartridgeType == 2)) {
+        ramSize = 2048;
+        header_.inferredRamSize = true;
+    }
     if (ramSize > 2u * MiB) ramSize = 2u * MiB;
     if (obc1Enabled_ && ramSize < 0x2000u) ramSize = 0x2000u;
+    if (enhancement_ == EnhancementXBand) { ramSize = 0x10000; xband_.emplace(); }
+    if (st010_) ramSize = 0; // the processor owns its 4 KiB battery RAM
     sram_.assign(ramSize, 0xFFu);
     enhancementChip_.configure(chipKind, header_.mapMode, header_.cartridgeType,
                                header_.title, rom_.size(), sram_.size());
     loadRamFile();
+    if (st010_) {
+        // A truncated battery file is not a partially initialized DSP RAM.
+        std::ifstream input(ramPath(), std::ios::binary | std::ios::ate);
+        if (input && input.tellg() == 0x1000) {
+            std::array<u8,0x1000> bytes{}; input.seekg(0);
+            if (input.read(reinterpret_cast<char*>(bytes.data()), bytes.size()))
+                for (unsigned i=0;i<bytes.size();++i) st010_->ramWrite(i,bytes[i]);
+        }
+    }
     loadRtcFile();
     reset();
     return true;
+}
+
+bool Cartridge::loadPowerFest(PowerFestBoard::Chips chips, std::string& error, unsigned minutes) {
+    PowerFestBoard candidate;
+    std::vector<u8> identityImage;
+    for(const auto& chip:chips) identityImage.insert(identityImage.end(),chip.begin(),chip.end());
+    if(!candidate.load(std::move(chips),minutes)) {
+        error="PowerFest requires four correctly sized chip images and a valid scoring reset vector (3–18 minutes).";
+        return false;
+    }
+    unload();
+    eventBoard_=std::move(candidate);
+    rom_=std::move(identityImage);
+    header_.mapping=MappingLoROM; header_.title="PowerFest '94 (experimental)"; header_.mapMode=0x20;
+    path_=fileName_="PowerFest '94 (four-chip board)";
+    loaded_=true; enhancement_=EnhancementPowerFest;
+    // Reuse the existing command engine's separate data/status port logic.
+    // Actual event-board port decoding is handled by PowerFestBoard.
+    enhancementChip_.configure(EnhancementChip::DSP,0x20,5,"",0x180000,0);
+    reset(); error.clear(); return true;
 }
 
 std::size_t Cartridge::mirrorRomAddress(std::size_t address) const {
@@ -421,7 +518,31 @@ void Cartridge::writeObc1(std::size_t address, u8 value) {
     }
 }
 
-u8 Cartridge::read(u32 address) const {
+u8 Cartridge::read(u32 address, u8 openBus) const {
+    if(enhancement_==EnhancementXBand) {
+        switch(XBandBoard::decode(address)) {
+            case XBandBoard::Port::Bios:return rom_[address&0xfffff];
+            case XBandBoard::Port::Ram:return sram_[address&0xffff];
+            default:return xband_?xband_->read(address,openBus):openBus;
+        }
+    }
+    if(eventBoard_) {
+        const auto port=eventBoard_->decode(address);
+        if(port==PowerFestBoard::Port::DspData||port==PowerFestBoard::Port::DspStatus) {
+            u8 value=0xff;
+            enhancementChip_.read(port==PowerFestBoard::Port::DspData?0x600000:0x604000,rom_,const_cast<std::vector<u8>&>(sram_),value);
+            return value;
+        }
+        return eventBoard_->read(address);
+    }
+    if (st010_) {
+        const unsigned bank=(address>>16)&0x7f, offset=address&0xffff;
+        if (bank>=0x60 && bank<=0x67 && offset<0x4000)
+            return (offset&1) ? st010_->hostReadStatus() : st010_->hostReadData();
+        if (bank>=0x68 && bank<=0x6f && offset<0x8000) return st010_->ramRead(offset);
+        if (offset<0x8000 || (address>>16)==0x7e || (address>>16)==0x7f) return 0xff;
+        return rom_[mirrorRomAddress((std::size_t(bank)<<15)|(offset&0x7fff))];
+    }
     u8 chipValue = 0xFFu;
     if (enhancementChip_.read(address, rom_, const_cast<std::vector<u8>&>(sram_), chipValue))
         return chipValue;
@@ -433,6 +554,26 @@ u8 Cartridge::read(u32 address) const {
 }
 
 void Cartridge::write(u32 address, u8 value) {
+    if(enhancement_==EnhancementXBand) {
+        if(XBandBoard::decode(address)==XBandBoard::Port::Ram && sram_[address&0xffff]!=value) {
+            sram_[address&0xffff]=value; ramDirty_=true;
+        }
+        if(xband_)xband_->write(address,value);
+        return;
+    }
+    if(eventBoard_) {
+        const auto port=eventBoard_->decode(address);
+        if(port==PowerFestBoard::Port::DspData)
+            enhancementChip_.write(0x600000,value,rom_,sram_,ramDirty_);
+        else eventBoard_->write(address,value);
+        return;
+    }
+    if (st010_) {
+        const unsigned bank=(address>>16)&0x7f, offset=address&0xffff;
+        if (bank>=0x60 && bank<=0x67 && offset<0x4000 && !(offset&1)) st010_->hostWriteData(value);
+        if (bank>=0x68 && bank<=0x6f && offset<0x8000) { st010_->ramWrite(offset,value); ramDirty_=true; }
+        return;
+    }
     if (enhancementChip_.write(address, value, rom_, sram_, ramDirty_)) return;
     std::size_t decoded = 0;
     if (decodeSramAddress(address, decoded)) {
@@ -445,6 +586,9 @@ void Cartridge::write(u32 address, u8 value) {
 }
 
 void Cartridge::step(unsigned masterClocks) {
+    if(eventBoard_) eventBoard_->step(masterClocks);
+    if(xband_)xband_->step(masterClocks);
+    if(st010_ && st010_->advance(masterClocks,isPal()?21281370u:21477272u,11000000u)) ramDirty_=true;
     enhancementChip_.step(masterClocks, rom_, sram_, ramDirty_);
 }
 
@@ -513,6 +657,15 @@ bool Cartridge::saveRam(std::string& error) const {
     error.clear();
     if(!loaded_)return true;
     if(!saveRtcFile(error))return false;
+    if(st010_) {
+        std::array<u8,0x1000> bytes{};
+        for(unsigned i=0;i<bytes.size();++i) bytes[i]=st010_->ramRead(i);
+        std::ofstream output(ramPath(),std::ios::binary|std::ios::trunc);
+        if(!output || !output.write(reinterpret_cast<const char*>(bytes.data()),bytes.size())) {
+            error="Could not write ST010 battery RAM."; return false;
+        }
+        return true;
+    }
     if(sram_.empty())return true;
     std::ofstream output(ramPath().c_str(), std::ios::binary | std::ios::trunc);
     if (!output) {
@@ -532,6 +685,9 @@ void Cartridge::unload() {
         std::string ignored;
         saveRam(ignored);
     }
+    eventBoard_.reset();
+    st010_.reset();
+    xband_.reset();
     loaded_ = false;
     hadCopierHeader_ = false;
     wasInterleaved_ = false;
@@ -568,6 +724,8 @@ Cartridge::Capability Cartridge::enhancementCapability() const {
         case EnhancementDSP:
         case EnhancementCX4:
             return CapabilityPartialGameplay;
+        case EnhancementPowerFest:
+        case EnhancementXBand:
         case EnhancementSuperFX:
         case EnhancementSA1:
             return CapabilityExperimentalBootOnly;
@@ -575,8 +733,8 @@ Cartridge::Capability Cartridge::enhancementCapability() const {
         case EnhancementSPC7110:
         case EnhancementSPC7110RTC:
             return CapabilityPartialGameplay;
+        case EnhancementSETA: return st010_ ? CapabilityExperimentalBootOnly : CapabilityUnsupported;
         case EnhancementSRTC:
-        case EnhancementSETA:
         case EnhancementBSX:
         case EnhancementUnknown:
         default:
@@ -603,6 +761,8 @@ const char* Cartridge::enhancementName() const {
         case EnhancementSRTC: return "S-RTC";
         case EnhancementSETA: return "ST010/011/018";
         case EnhancementBSX: return "BS-X/Satellaview";
+        case EnhancementXBand: return "XBAND modem board";
+        case EnhancementPowerFest: return "MX15001 event board";
         default: return "unknown enhancement hardware";
     }
 }
@@ -617,11 +777,14 @@ const char* Cartridge::enhancementCapabilityName() const {
 }
 
 const char* Cartridge::enhancementImplementationStatus() const {
+    if (enhancement_==EnhancementXBand) return "Experimental BIOS/SRAM decoding and disconnected modem RAM/configuration interface; ASIC, line, passthrough and states incomplete";
+    if (st010_) return "Experimental firmware-driven ST010 board; no save-state support; real firmware execution unverified";
+    if (enhancement_ == EnhancementPowerFest) return "Experimental four-chip mapping, timer and HLE DSP1; event v25 state support";
     if (enhancement_ == EnhancementOBC1) return "OBC-1 complete register/RAM mapping";
     return enhancementChip_.implementationStatus();
 }
 
-u64 Cartridge::enhancementOperations() const { return enhancementChip_.operations(); }
+u64 Cartridge::enhancementOperations() const { return st010_ ? st010_->instructions() : enhancementChip_.operations(); }
 
 u16 Cartridge::resetVector() const {
     if (!loaded_) return 0;

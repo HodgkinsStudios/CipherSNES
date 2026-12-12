@@ -1,0 +1,25 @@
+# CP032 — PPU open-bus accuracy, extended retests, PowerFest input replay (2026-12-11 EST)
+
+Parent strictly CP031: 8,783,683 bytes; SHA-256 `8e552dc60b29cb30bb70ae9fb14147c947e9a278d844cd15896bcc85d3bbe787`. Downloaded archive reverified against manifest, ZIP checked and clean extracted. Native Linux Release baseline, 10/10 CTests. All 23 unverified game files, three passing controls and four PowerFest chips (30 entries) SHA-256 match inherited ledger. No GitHub operations.
+
+All 23 inherited UNVERIFIED games completed ordinary Start/A/B baseline tests at 3600/7200 frames; 349 Jungle Strike and 688 SOS also completed 21600 and 32400-frame runs, latter with ordinary directions from frame 21601. Exact observed symptoms in CP032 ledger and logs, no timeout-only FAIL. These are pre-fix tests; not evidence that all those ROMs were tested against final CP032 core.
+
+Wordtris trace: CPU wait loop around 00:DAF3/DAF5/DAF8 polls DP09 brightness 0F while NMI is enabled. Callback pointer $00DB10, timer stays at 1. Callback reads write-only INIDISP ($2100); previous PPU read implementation returned PPU1 latch for all write-only registers and incorrectly drove its read latch on writes. Hardware references: https://snes.nesdev.org/wiki/Open_bus ; https://wiki.superfamicom.org/open-bus ; https://patrickjohnston.org/ASM/ROM%20data/snestek.htm . Corrected shared Bus/PPU read path to forward CPU MDR, return PPU1 MDR only for $21x4–6/$21x8–A (x=0,1,2), preserve CPU MDR during $2137 latch, update PPU1 MDR on multiplication reads, not writes. No ROM patch, no game-specific checks, no state format change. Expanded synthetic core-timing-loader regression covers 52 write-only PPU ports across four system bank mirrors, multiply latch, CPU MDR and SLHV. New regression failed on inherited implementation and passes corrected implementation. Final native Release build and all 10 CTests passed. Physical hardware/desktop and diagnostic ROM sweep not performed.
+
+Final-core visual review (observations, not full gameplay certification):
+- #15 Iguana logo persists; no recognized title/menu. (3600 completed frames; UNVERIFIED retained).
+- #45 Cycling PF Magic logo; no recognized title/menu. (3600 completed frames; UNVERIFIED retained).
+- #223 Recognizable Famicom Detective Club Part II title and Conduct Investigation menu at frame 2880; CP031 PASS preserved. (3600 completed frames; PASS).
+- #349 Mission briefing followed by helicopter flight with changing scenery and GAME PAUSED overlay responding to ordinary controller pulses, clearly visible from frame 23520 onward. Title/menu-equivalent PASS; not full gameplay certification. (32400 completed frames; PASS).
+- #512 Recognizable NFL Quarterback Club Beta title at frame 1440, PASS preserved. (1800 completed frames; PASS).
+- #676 FCI logo and legal text followed by black screen. (3600 completed frames; UNVERIFIED retained).
+- #688 Ordinary-input 32400-frame run reached ship capsize and subsequent character traversal scenes. Independent final-core idle run shows recognizable SOS title with copyright at frame 3360; PASS by title-screen criterion, full interactive gameplay not certified. (32400 completed frames; PASS).
+- #756 Starfield followed by black screen. (3600 completed frames; UNVERIFIED retained).
+- #774 Black display throughout. (3600 completed frames; UNVERIFIED retained).
+- #929 Time Warner logo followed by black screen. (3600 completed frames; UNVERIFIED retained).
+- #956 Wordtris menu at frame 720; falling-letter gameplay from frame 1200 to final 3600. Prior fade wait resolved by shared PPU open-bus correction. (3600 completed frames; PASS).
+- #980 Wanderers from Ys title at frame 5040/5280 and repeated pause overlay in gameplay later; CP031 PASS preserved. (10800 completed frames; PASS).
+
+PowerFest four-chip replay: CP032 ordinary controller masks and duration schedule powerfest_input_2142.txt (frame-count decimal, button mask hexadecimal) advances World 1-1 beyond earlier pipe/gap obstacles, no direct memory or board mutations. Cold boot independently repeated before/after PPU fix: 2142 frames, chip 1, timer 336 seconds, score 800 and 2 coins; 58 sampled rendered RGB frames and text traces byte-identical, SHA-256 recorded. No new Kart/baseball transition and no complete tournament. No captured images or states included. No board timing changes.
+
+Game ledger 963 PASS / 3 FAIL / 20 UNVERIFIED of 986 (97.67%, two conditional assembled PowerFest passes). Diagnostics carried forward unchanged 122 PASS / 31 FAIL / 66 UNVERIFIED (219). Remaining confirmed FAIL: #221 authentic authorized ST010 53248-byte firmware needed, #591 PowerFest natural Kart/baseball transition not achieved, #975 XBAND modem POST/revision and additional hardware unverified. Remaining unverified entries not promoted absent evidence. Full post-fix commercial and diagnostic sweeps and physical desktop tests outstanding. README/changelog/current ledgers/checkpoint rules updated; frozen historical reports preserved. No new commercial ROM, firmware, saves, screenshots, executables or build trees in archive. Text evidence only. GitHub v0.2 unchanged.

@@ -189,7 +189,7 @@ unsigned SPC700::step() {
             case 0x06: address = dpAddress(x_); rhs = read(address); used = 3; break;
             case 0x07: { const u8 dp = fetch8(); address = read16Dp(static_cast<u8>(dp + x_)); rhs = read(address); used = 6; break; }
             case 0x08: rhs = fetch8(); used = 2; break;
-            case 0x09: { const u8 source = fetch8(); const u8 destination = fetch8(); address = dpAddress(destination); lhs = read(address); rhs = read(dpAddress(source)); destinationIsA = false; used = 6; break; }
+            case 0x09: { const u8 source = fetch8(); rhs = read(dpAddress(source)); const u8 destination = fetch8(); address = dpAddress(destination); lhs = read(address); destinationIsA = false; used = 6; break; }
             case 0x14: address = dpXAddress(fetch8()); rhs = read(address); used = 4; break;
             case 0x15: address = static_cast<u16>(fetch16() + x_); rhs = read(address); used = 5; break;
             case 0x16: address = static_cast<u16>(fetch16() + y_); rhs = read(address); used = 5; break;
@@ -265,7 +265,18 @@ unsigned SPC700::step() {
             used = 8; break;
         }
         case 0x10: branch(!flag(Negative), used); break;
-        case 0x1A: { const u8 dp = fetch8(); u16 value = static_cast<u16>(read16Dp(dp) - 1u); write16Dp(dp, value); setNZ16(value); used = 6; break; }
+        case 0x1A: {
+            const u8 dp = fetch8();
+            const u16 lowAddress = dpAddress(dp);
+            const u8 oldLow = read(lowAddress);
+            const u8 low = static_cast<u8>(oldLow - 1u);
+            write(lowAddress, low);
+            const u16 highAddress = dpAddress(static_cast<u8>(dp + 1u));
+            const u8 high = static_cast<u8>(read(highAddress) - (oldLow == 0 ? 1u : 0u));
+            write(highAddress, high);
+            setNZ16(static_cast<u16>(low | (static_cast<u16>(high) << 8u)));
+            used = 6; break;
+        }
         case 0x1D: x_ = static_cast<u8>(x_ - 1u); setNZ(x_); used = 2; break;
         case 0x1E: compare(x_, read(fetch16())); used = 4; break;
         case 0x1F: { const u16 base = fetch16(); pc_ = read16(static_cast<u16>(base + x_)); used = 6; break; }
@@ -274,7 +285,18 @@ unsigned SPC700::step() {
         case 0x2E: { const u8 value = read(dpAddress(fetch8())); used = 5; branch(a_ != value, used); break; }
         case 0x2F: branch(true, used); used = 4; break;
         case 0x30: branch(flag(Negative), used); break;
-        case 0x3A: { const u8 dp = fetch8(); u16 value = static_cast<u16>(read16Dp(dp) + 1u); write16Dp(dp, value); setNZ16(value); used = 6; break; }
+        case 0x3A: {
+            const u8 dp = fetch8();
+            const u16 lowAddress = dpAddress(dp);
+            const u8 oldLow = read(lowAddress);
+            const u8 low = static_cast<u8>(oldLow + 1u);
+            write(lowAddress, low);
+            const u16 highAddress = dpAddress(static_cast<u8>(dp + 1u));
+            const u8 high = static_cast<u8>(read(highAddress) + (oldLow == 0xff ? 1u : 0u));
+            write(highAddress, high);
+            setNZ16(static_cast<u16>(low | (static_cast<u16>(high) << 8u)));
+            used = 6; break;
+        }
         case 0x3D: x_ = static_cast<u8>(x_ + 1u); setNZ(x_); used = 2; break;
         case 0x3E: compare(x_, read(dpAddress(fetch8()))); used = 3; break;
         case 0x3F: { const u16 target = fetch16(); push16(pc_); pc_ = target; used = 8; break; }
@@ -409,7 +431,7 @@ unsigned SPC700::step() {
         case 0xF7: { const u8 dp = fetch8(); a_ = read(static_cast<u16>(read16Dp(dp) + y_)); setNZ(a_); used = 6; break; }
         case 0xF8: x_ = read(dpAddress(fetch8())); setNZ(x_); used = 3; break;
         case 0xF9: x_ = read(dpYAddress(fetch8())); setNZ(x_); used = 4; break;
-        case 0xFA: { const u8 source = fetch8(); const u8 destination = fetch8(); write(dpAddress(destination), read(dpAddress(source))); used = 5; break; }
+        case 0xFA: { const u8 source = fetch8(); const u8 value = read(dpAddress(source)); const u8 destination = fetch8(); write(dpAddress(destination), value); used = 5; break; }
         case 0xFB: y_ = read(dpXAddress(fetch8())); setNZ(y_); used = 4; break;
         case 0xFC: y_ = static_cast<u8>(y_ + 1u); setNZ(y_); used = 2; break;
         case 0xFD: y_ = a_; setNZ(y_); used = 2; break;

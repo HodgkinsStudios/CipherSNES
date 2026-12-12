@@ -32,7 +32,7 @@ public:
     void setCounterLatchEnabled(bool enabled);
 
     void writeRegister(u16 address, u8 value);
-    u8 readRegister(u16 address);
+    u8 readRegister(u16 address, u8 cpuOpenBus = 0);
 
     const std::vector<u32>& frameBuffer() const;
     const std::vector<u8>& vram() const;

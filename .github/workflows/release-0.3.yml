@@ -1,13 +1,16 @@
-name: CipherSNES v0.2 prerelease
+name: CipherSNES v0.3 prerelease
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/release-0.2.yml']
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish v0.3 prerelease after successful validation"
+        type: boolean
+        required: true
+        default: false
 permissions:
   contents: read
 concurrency:
-  group: ciphersnes-v0.2-prerelease
+  group: ciphersnes-v0.3-prerelease
   cancel-in-progress: false
 jobs:
   build:
@@ -23,6 +26,7 @@ jobs:
           sudo apt-get install -y build-essential cmake pkg-config libarchive-dev libx11-dev libgtk-3-dev libsdl2-dev xvfb xauth x11-utils libxtst6 ffmpeg
       - name: Validate documentation and build
         run: |
+          python3 packaging/verify-source.py --tracked
           python3 packaging/verify-branding.py
           python3 packaging/verify-release.py
           cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DCIPHERSNES_BUILD_X11=ON -DCIPHERSNES_BUILD_GTK=ON -DCIPHERSNES_BUILD_SHARED=ON
@@ -33,13 +37,14 @@ jobs:
         run: bash packaging/package-release.sh build-release
       - name: Source archive and checksums
         run: |
-          git archive --format=zip --prefix=CipherSNES-0.2.0/ -o dist/CipherSNES-0.2.0-source.zip HEAD
+          git archive --format=zip --prefix=CipherSNES-0.3.0/ -o dist/CipherSNES-0.3.0-source.zip HEAD
           (cd dist && sha256sum *.deb *.zip > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
       - name: Publish prerelease (never overwrite)
+        if: inputs.publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           (cd dist && sha256sum -c SHA256SUMS.txt)
-          if gh release view v0.2 >/dev/null 2>&1; then echo 'v0.2 release already exists'; exit 1; fi
-          if git ls-remote --exit-code --tags origin refs/tags/v0.2; then echo 'v0.2 tag already exists'; exit 1; else test "$?" -eq 2; fi
-          gh release create v0.2 dist/* --target "$GITHUB_SHA" --title 'CipherSNES v0.2' --prerelease --notes-file docs/RELEASE_NOTES_v0.2.md
+          if gh release view v0.3 >/dev/null 2>&1; then echo 'v0.3 release already exists'; exit 1; fi
+          if git ls-remote --exit-code --tags origin refs/tags/v0.3; then echo 'v0.3 tag already exists'; exit 1; else test "$?" -eq 2; fi
+          gh release create v0.3 dist/* --target "$GITHUB_SHA" --title 'CipherSNES v0.3' --prerelease --notes-file docs/RELEASE_NOTES_v0.3.md

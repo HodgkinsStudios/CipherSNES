@@ -148,7 +148,7 @@ CoreCartridgeInfo Core::cartridgeInfo() const{
     const auto& c=impl_->system.cartridge();
     if(!c.loaded())return {};
     const auto& header=c.header();
-    return {header.title, std::string(coreMappingName(header.mapping)) + (header.inferredMapping ? " (INFERRED)" : ""),c.rom().size(),c.sram().size(),
+    return {header.title, c.enhancement()==Cartridge::EnhancementXBand ? "XBAND (experimental)" : c.powerFestBoard() ? "MX15001 (experimental)" : std::string(coreMappingName(header.mapping)) + (header.inferredMapping ? " (INFERRED)" : "") + (header.inferredRamSize ? " (RAM SIZE INFERRED)" : ""),c.rom().size(),c.powerFestBoard()?std::size_t(8192):c.st010()?std::size_t(4096):c.sram().size(),
         c.resetVector(),header.checksumPairValid,c.hadCopierHeader()};
 }
 void Core::setButton(unsigned port,SnesButton button,bool pressed){

@@ -30,7 +30,7 @@ public:
     Core(Core&&)=delete;
     Core& operator=(Core&&)=delete;
     // Data, timing, and input are owned by this library. No GTK/SDL dependencies.
-    // Both raw SNES files and .zip ROMs are accepted.
+    // Raw SNES files, .zip ROMs and explicit experimental .pf94 manifests are accepted.
     bool loadRom(const std::string& path,const std::string& saveDirectory,std::string& error);
     bool loadIplFile(const std::string& path,std::string& error);
     bool reset(std::string& error);

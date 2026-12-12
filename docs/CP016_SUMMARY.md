@@ -1,0 +1,7 @@
+# CP016 — v0.2 prerelease publication fix (2026-12-09)
+
+CP015 publication attempt (workflow run 48418763209) passed the Ubuntu 24.04 build of the primary SDL2 desktop, legacy X11 and GTK3 launchers, static/shared core, all six CTest regressions, Xvfb desktop event smoke, native amd64 package generation and SHA-256 checks. GitHub rejected temporary Actions artifact upload: artifact storage quota exhausted. Publication was consequently skipped. No emulator defect was implicated.
+
+Changed only the release workflow to publish directly from its validated build runner, without temporary Actions artifact storage, and the native package script to install both component MIT license notices. Local package staging and notice verification passed. No core/frontend behavior, frozen reports, ledgers or results changed. Current game totals 778 PASS / 2 FAIL / 206 UNVERIFIED; diagnostic totals 122 PASS / 31 FAIL / 66 UNVERIFIED. All carried forward.
+
+User's CP015 publication authorization covers this corrective prerelease step only. New main commit 27fa8e94d8cccadfc17d4c0b67a9fd9425f19a6c (parent bbac058f82c220b3bc57c85796a33791fb047c4c), release tree 5b3a6788b00b7135149e60709a1e46296a67887d. New run https://github.com/HodgkinsStudios/CipherSNES/actions/runs/48419511749. Verify final run and release assets separately. The first run's failure is retained as evidence. Full private development source preserves all historical work. Exact cleaned release source separately backed up. No ROMs, firmware, private saves or built packages in checkpoint archives.

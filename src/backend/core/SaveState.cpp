@@ -12,7 +12,8 @@ namespace snes {
 namespace {
 
 static const char StateMagic[8] = { 'S','N','E','S','S','T','A','T' };
-static const u32 StateVersion = 24;
+static const u32 StateVersion = 24; // ordinary cartridges retain byte-compatible v24
+static const u32 EventStateVersion = 25; // four-chip board extension
 static const char ChecksumMagic[4] = { 'C','R','C','!' };
 
 struct Crc32Table {
@@ -208,6 +209,8 @@ u32 romIdentity(const std::vector<u8>& rom) {
 SaveStateManager::SaveStateManager() {}
 
 bool SaveStateManager::save(const System& system, const std::string& path, std::string& error) const {
+    if(system.cartridge_.enhancement()==Cartridge::EnhancementXBand) { error="Experimental XBAND save states are not supported."; return false; }
+    if(system.cartridge_.st010()) { error="Experimental ST010 save states are not supported."; return false; }
     error.clear();
     if (!system.cartridge_.loaded_) {
         error = "A cartridge must be loaded before saving a state.";
@@ -222,11 +225,25 @@ bool SaveStateManager::save(const System& system, const std::string& path, std::
 }
 
 bool SaveStateManager::savePayload(const System& system, std::ostream& out, std::string& error) const {
+    if(system.cartridge_.enhancement()==Cartridge::EnhancementXBand) { error="Experimental XBAND save states are not supported."; return false; }
+    if(system.cartridge_.st010()) { error="Experimental ST010 save states are not supported."; return false; }
     out.write(StateMagic, sizeof(StateMagic));
     const u32 romSize = static_cast<u32>(system.cartridge_.rom_.size());
     const u32 identity = romIdentity(system.cartridge_.rom_);
-    if (!writeValue(out, StateVersion) || !writeValue(out, romSize) || !writeValue(out, identity)) {
+    const auto* event = system.cartridge_.powerFestBoard();
+    const u32 version = event ? EventStateVersion : StateVersion;
+    if (!writeValue(out, version) || !writeValue(out, romSize) || !writeValue(out, identity)) {
         error = "Could not write the save-state header."; return false;
+    }
+
+    if (event) {
+        const u32 minutes = event->minutes_, selected = event->selected_;
+        if (!writeValue(out, minutes) || !writeValue(out, selected) ||
+            !writeValue(out, event->status_) || !writeValue(out, event->remaining_)) {
+            error="Could not write event-board state."; return false;
+        }
+        out.write(reinterpret_cast<const char*>(event->ram_.data()), event->ram_.size());
+        if (!out) { error="Could not write event-board RAM."; return false; }
     }
 
     const u32 state = static_cast<u32>(system.state_);
@@ -507,12 +524,34 @@ bool SaveStateManager::loadTransientFromMemory(System& system, const std::vector
 
 bool SaveStateManager::loadPayload(System& system, std::istream& in, std::streamoff payloadSize,
                                    std::string& error) const {
+    if(system.cartridge_.enhancement()==Cartridge::EnhancementXBand) { error="Experimental XBAND save states are not supported."; return false; }
+    if(system.cartridge_.st010()) { error="Experimental ST010 save states are not supported."; return false; }
     char magic[8]; in.read(magic,sizeof(magic));
     u32 version=0,romSize=0,identity=0;
-    if(!in||std::memcmp(magic,StateMagic,sizeof(magic))!=0||!readValue(in,version)||(version!=StateVersion && version!=18u && version!=19u && version!=20u && version!=21u && version!=22u && version!=23u)||
+    if(!in||std::memcmp(magic,StateMagic,sizeof(magic))!=0||!readValue(in,version)||(version!=StateVersion && version!=EventStateVersion && version!=18u && version!=19u && version!=20u && version!=21u && version!=22u && version!=23u)||
        !readValue(in,romSize)||!readValue(in,identity)) { error="The save-state header is invalid or unsupported."; return false; }
     if(romSize!=system.cartridge_.rom_.size()||identity!=romIdentity(system.cartridge_.rom_)) {
         error="This save state belongs to a different ROM."; return false;
+    }
+    auto& event = system.cartridge_.eventBoard_;
+    if (bool(event) != (version == EventStateVersion)) {
+        error="This save state uses a different cartridge-board format."; return false;
+    }
+    u32 eventMinutes=0, eventSelected=0;
+    u8 eventStatus=0;
+    u64 eventRemaining=0;
+    std::array<u8,0x2000> eventRam{};
+    if(event) {
+        if (!readValue(in,eventMinutes)||!readValue(in,eventSelected)||
+            !readValue(in,eventStatus)||!readValue(in,eventRemaining)||
+            !in.read(reinterpret_cast<char*>(eventRam.data()),eventRam.size())) {
+            error="Truncated event-board state."; return false;
+        }
+        if(eventMinutes<3 || eventMinutes>18 || eventSelected>3 ||
+           (eventStatus & ~2u) || eventRemaining>u64(eventMinutes)*60*PowerFestBoard::ClockHz ||
+           (eventRemaining && (eventStatus&2))) {
+            error="Invalid event-board timer or mapping state."; return false;
+        }
     }
     u32 state=0; if(!readValue(in,state)||state>static_cast<u32>(System::Faulted)) {error="Invalid system state.";return false;}
 
@@ -779,6 +818,18 @@ bool SaveStateManager::loadPayload(System& system, std::istream& in, std::stream
     sch.irqPolledOnWrite_ = false;
 
     if(!in || in.tellg() != payloadSize){error="The save-state payload has an invalid length.";return false;}
+    if(event) {
+        event->minutes_=eventMinutes;
+        event->selected_=eventSelected;
+        event->status_=eventStatus;
+        event->remaining_=eventRemaining;
+        event->ram_=eventRam;
+    }
+    // INIDISP is serialized, but its derived brightness lookup is not.
+    // A freshly loaded core may still have the reset (black) LUT, and a
+    // rewind may retain the LUT of a different brightness. Reconstruct it
+    // for every supported persistent or transient state format.
+    p.rebuildColorLut();
     p.mainPixels_.clear();
     p.subPixels_.clear();
     std::fill(p.tileCache2Valid_.begin(), p.tileCache2Valid_.end(), 0);

@@ -72,6 +72,7 @@ private:
     static void write48(std::vector<u8>& memory, std::size_t address, s64 value);
 
     bool isDspPort(u32 address) const;
+    bool isDspStatusPort(u32 address) const;
     unsigned dspExpectedBytes(u8 command) const;
     bool executeDspCommand();
     void pushDspWord(s16 value);

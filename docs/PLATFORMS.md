@@ -23,8 +23,8 @@ cmake --build build-legacy --parallel 2
 ./build-legacy/CipherSNES-GTK
 ```
 
-Native install: `cmake --install build-cmake --prefix "$HOME/.local"`. GNU Make: `make -j2 launcher` then `./RUN_CipherSNES.sh`; optional `make launcher-x11`, `make launcher-gtk`, `make core`. Code::Blocks is configured for the primary desktop. `CIPHERSNES_BUILD_SHARED=ON` builds a shared core. CP010 tested on Debian 13 Linux with Xvfb and dummy audio; physical Ubuntu desktop verification is still required. See [UI upgrade](UI_UPGRADE_CP010.md).
+Native install: `cmake --install build-cmake --prefix "$HOME/.local"`. GNU Make: `make -j2 launcher` then `./RUN_CipherSNES.sh`; optional `make launcher-x11`, `make launcher-gtk`, `make core`. Code::Blocks is configured for the primary desktop. `CIPHERSNES_BUILD_SHARED=ON` builds a shared core. Physical Ubuntu desktop verification is still required. See the release evidence and verification history for automated test scope. See [UI upgrade](UI_UPGRADE_CP010.md).
 
-## v0.2 prerelease packages
+## v0.3 native packages
 
-The release workflow builds on Ubuntu 24.04 x86-64. Install the native desktop package with `sudo apt install ./CipherSNES-0.2.0-ubuntu24.04-amd64.deb`. Verify assets against `SHA256SUMS.txt` before installing. No alternative OS or containerized packages are produced. The optional legacy frontends can be built from source.
+The manually dispatched release workflow targets Ubuntu 24.04 x86-64. For the v0.3 native desktop package, install with `sudo apt install ./CipherSNES-0.3.0-ubuntu24.04-amd64.deb`. See the project Releases page for available downloads. Verify assets against `SHA256SUMS.txt` before installing. No alternative OS or containerized packages are produced. The optional legacy frontends can be built from source.

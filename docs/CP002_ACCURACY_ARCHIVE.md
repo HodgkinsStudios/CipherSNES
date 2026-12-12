@@ -9,7 +9,7 @@
 | UNVERIFIED | 97 | 80 |
 | Total | 219 | 190 |
 
-Verdict coverage: 122/219 (55.71%). CP001: 82 PASS, 8 FAIL, 129 UNVERIFIED. CP002 added 28 PASS, 4 FAIL. Pass rate is not hardware accuracy. See [CP001 archived report](CP001_ACCURACY_ARCHIVE.md), [CSV](baseline/TEST_ROM_BASELINE.csv), [JSON](baseline/TEST_ROM_BASELINE.json), [evidence](baseline/evidence/cp002/).
+Verdict coverage: 122/219 (55.71%). CP001: 82 PASS, 8 FAIL, 129 UNVERIFIED. CP002 added 28 PASS, 4 FAIL. Pass rate is not hardware accuracy. See [CP001 archived report](CP001_ACCURACY_ARCHIVE.md), [CSV](baseline/TEST_ROM_BASELINE.csv), [JSON](baseline/TEST_ROM_BASELINE.json), evidence (private archive: `baseline/evidence/cp002/`).
 
 ## Method
 

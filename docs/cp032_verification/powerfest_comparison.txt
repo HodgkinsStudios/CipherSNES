@@ -1,0 +1,5 @@
+PowerFest cold replay: 58 sampled RGB frames and text trace byte-identical before/after bus correction. SHA-256 of ephemeral RGB stream (not included):
+da3966c75d29ec9646022fb5cb587eebff71dcc7d841d6d3c7af550c25c0b45d  /dev/shm/pf032_fresh.rgb
+da3966c75d29ec9646022fb5cb587eebff71dcc7d841d6d3c7af550c25c0b45d  /dev/shm/pf032_final.rgb
+028a9f083ddc7271069fcff911b267f7fe949a19d3a7217ccc682f929806ffef  /tmp/results032/pf032_fresh.log
+028a9f083ddc7271069fcff911b267f7fe949a19d3a7217ccc682f929806ffef  /tmp/results032/pf032_final.log
