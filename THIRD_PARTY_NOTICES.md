@@ -5,4 +5,4 @@ CipherSNES is MIT-licensed under [LICENSE](LICENSE). The SDL2 drawing primitives
 - [CipherSMS UI license](third_party/ciphersms_ui/LICENSE)
 - [CipherNES UI license](third_party/ciphernes_ui/LICENSE)
 
-System SDL2, GTK3, X11 and libarchive libraries are supplied by the operating system and retain their respective licenses. The native package installs both UI component notices. The project does not redistribute commercial game ROMs, Nintendo firmware or external diagnostic ROM binaries. See individual hardware guides and historical reports for documentation/reference attribution.
+The CipherNES appearance palettes, runtime Cairo text cache and rewind packet/delta approach were adapted in CP036; their MIT attribution remains above. System SDL2, GTK3, X11, Cairo, GIO and libarchive libraries are supplied by the operating system and retain their respective licenses. The native package installs both UI component notices. The project does not redistribute commercial game ROMs, Nintendo firmware or external diagnostic ROM binaries. See individual hardware guides and historical reports for documentation/reference attribution.

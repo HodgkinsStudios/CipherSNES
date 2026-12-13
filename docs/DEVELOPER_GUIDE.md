@@ -11,7 +11,7 @@ CipherSNES is a C++17 SNES/Super Famicom emulator built around a reusable emulat
 | `include/snes/` and `src/backend/core/` | CPU, PPU, SPC700, DSP, memory/bus, DMA, cartridges, enhancements, save states and system emulation |
 | `src/backend/util/` | Backend support utilities |
 | `include/CipherSNES/` and `src/core/` | Host-facing core API and helpers |
-| `src/desktop/` | Primary CipherSMS-style SDL2 desktop and Linux chooser |
+| `src/desktop/` | Primary CipherNES-style SDL2 desktop and Linux chooser |
 | `src/frontend_x11.cpp` | Optional legacy Linux X11/XWayland frontend |
 | `src/frontend_native_picker.cpp` | Linux native file-picker helper |
 | `src/frontend/` | Optional Linux GTK3/SDL2 frontend |
@@ -60,13 +60,13 @@ The Makefile defaults to optimized GCC compilation (`-O3 -flto=auto`). Reduce pa
 
 ## Public regression test
 
-The repository contains eleven CTest regressions; `tests/portable_smoke.cpp` generates an original minimal SNES cartridge program, loads raw and ZIP-archived forms, executes a short frame sequence and verifies deterministic output.
+The repository contains twelve CTest regressions; `tests/portable_smoke.cpp` generates an original minimal SNES cartridge program, loads raw and ZIP-archived forms, executes a short frame sequence and verifies deterministic output.
 
 ~~~bash
 ctest --test-dir build-cmake --output-on-failure
 ~~~
 
-The generated ROM/ZIP test covers a narrow loading/execution/video integration path. The suite also covers desktop features, loader/timing and PPU open bus, CX4 execution, controller autoread, uPD96050, PowerFest, ST010, XBAND, PPU state brightness and SPC bus ordering. It **does not** prove CPU instruction accuracy, exact PPU rendering, DMA/HDMA behavior, SPC700/DSP fidelity or commercial game compatibility.
+The generated ROM/ZIP test covers a narrow loading/execution/video integration path. The suite also covers desktop features, loader/timing and PPU open bus, CX4 execution, controller autoread, uPD96050, PowerFest, ST010, XBAND, PPU state brightness SPC bus ordering, and bounded frontend rewind compression, framebuffer and stereo replay. It **does not** prove CPU instruction accuracy, exact PPU rendering, DMA/HDMA behavior, SPC700/DSP fidelity or commercial game compatibility.
 
 See the [current diagnostic results](ACCURACY_CURRENT.md) and [current game compatibility](COMPATIBILITY_CURRENT.md). The [frozen accuracy](ACCURACY_STATUS.md) and [frozen compatibility](COMPATIBILITY_STATUS.md) baselines are historical comparators. Historical CP70 results are not current results.
 
@@ -74,7 +74,7 @@ See the [current diagnostic results](ACCURACY_CURRENT.md) and [current game comp
 
 The GTK frontend stores saves under a GLib-selected user-data location in the `HodgkinsStudios/CipherSNES` namespace. The Linux X11 frontend uses conventional XDG user directories where available. Application settings, local firmware and cartridge data should not be written to the source checkout.
 
-Native installation uses CMake and the Linux desktop assets in `packaging/`. Test the primary desktop and optional Linux fallbacks where available. See [desktop feature guide](UI_UPGRADE_CP010.md).
+Native installation uses CMake and the Linux desktop assets in `packaging/`. Test the primary desktop and optional Linux fallbacks where available. See [desktop feature guide](UI_UPGRADE_CP036.md).
 
 ## Pull requests and release hygiene
 

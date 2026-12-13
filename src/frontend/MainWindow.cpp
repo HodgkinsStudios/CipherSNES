@@ -180,7 +180,7 @@ void MainWindow::resetSystem() {
 void MainWindow::openAbout(){
     GtkWidget* dialog=gtk_about_dialog_new();
     gtk_about_dialog_set_program_name(GTK_ABOUT_DIALOG(dialog),"CipherSNES");
-    gtk_about_dialog_set_version(GTK_ABOUT_DIALOG(dialog),"0.3.0");
+    gtk_about_dialog_set_version(GTK_ABOUT_DIALOG(dialog),"0.3.1");
     gtk_about_dialog_set_comments(GTK_ABOUT_DIALOG(dialog),
         "C++17 Super Nintendo emulator for Ubuntu Linux.\nCreated by HodgkinsStudios.\nHardware accuracy is still under development.");
     if(GdkPixbuf* pix=loadCipherSNESBrand(256)){

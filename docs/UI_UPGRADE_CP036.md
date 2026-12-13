@@ -1,0 +1,11 @@
+# CipherNES-style desktop — v0.3.1
+
+The primary SDL2 shell adopts the actual CipherNES theme palette and optional Cairo text cache. All seven Preferences pages use the same SNES command dispatcher as the menus. The old nine-menu actions are retained under File, Emulation, View, Settings, Tools and Help. Ctrl+F1 opens keyboard navigation; arrows choose menus and rows, Enter activates, Escape closes.
+
+The existing v0.3 `desktop.ini` format is extended with `appearance`, `speed` and `hostpad` records. The latter uses SDL GUID plus duplicate ordinal, Auto or Keyboard only; identical devices may be indistinguishable across reordering. Explicitly assigned disconnected controllers fall back to keyboard, not a different physical controller. Controller bindings/device choice are drafted until Save. Return discards the draft. The optional Cairo/GIO libraries are loaded at runtime, no font assets are distributed. System appearance is sampled on launch.
+
+Host volume and the optional horizontal video filter affect presentation only. PNG/AVI capture still receives unfiltered core pixels and raw stereo samples. Reset uses the existing core API; Shift+F2 reloads the cartridge, not a new electrical reset simulation. Open recording folder invokes the system file manager. The original state and TAS file formats are retained. Rewind stores lossless zero-run compressed transient state, XOR video deltas, stereo audio and TAS cursor per frame, with a 600-frame/64 MiB budget. Resolution changes start a new history chain. History is limited to supported snapshots, standard pads, all DSP voices and no AVI/active cheats. During TAS recording, rewinding discards the abandoned future; during playback it restores the input cursor. Countdown is optional.
+
+SNES-only peripherals, Game Genie/PAR, SPC700 IPL, PowerFest/ST010/XBAND handling stay on existing interfaces. No NSF/FDS/Dendy/NES-specific input or mapper controls. No analog composite hardware fidelity claim, no physical reset distinction beyond reload, no core/API edits. Optional legacy launchers receive version updates but not the primary UI rewrite.
+
+See [user guide](USER_GUIDE.md), [release notes](RELEASE_NOTES_v0.3.1.md), and [verification](cp036_verification/VERIFICATION.txt).

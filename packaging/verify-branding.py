@@ -16,6 +16,6 @@ ppm = (ASSETS / 'CipherSNES_about.ppm').read_bytes()
 assert ppm.startswith(b'P6\n176 176\n255\n') and len(ppm) > 92000
 assert not (ASSETS / 'CipherSNES_about_screen.png').exists(), 'Stale old-brand screenshot retained'
 cmake = (ROOT / 'CMakeLists.txt').read_text()
-assert 'project(CipherSNES VERSION 0.3.0 ' in cmake
-assert 'assets/CipherSNES_icon.png' in (ROOT / 'README.md').read_text()
+assert 'project(CipherSNES VERSION 0.3.1 ' in cmake
+assert 'assets/CipherSNES_icon_256.png' in (ROOT / 'README.md').read_text()
 print('CipherSNES Linux branding resources: PASS')

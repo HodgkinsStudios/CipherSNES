@@ -14,7 +14,7 @@ PUBLIC_DOCS = {'ACCURACY_CURRENT.md', 'ACCURACY_STATUS.md', 'COMPATIBILITY_CURRE
                'COMPATIBILITY_STATUS.md', 'DEVELOPER_GUIDE.md', 'HISTORICAL_ACCURACY_CP70.md',
                'PLATFORMS.md', 'POWERFEST_BOARD.md', 'ST010_BOARD.md', 'XBAND_BOARD.md',
                'RELEASE_CHECKLIST.md', 'RELEASE_EVIDENCE.md', 'RELEASE_NOTES_v0.2.md',
-               'RELEASE_NOTES_v0.3.md', 'UI_UPGRADE_CP010.md', 'README.md', 'USER_GUIDE.md',
+               'RELEASE_NOTES_v0.3.md', 'RELEASE_NOTES_v0.3.1.md', 'UI_UPGRADE_CP036.md', 'UI_UPGRADE_CP010.md', 'README.md', 'USER_GUIDE.md',
                'VERIFICATION_HISTORY.md', 'PROBLEM_ROMS.md'}
 PUBLIC_EVIDENCE = {
     'docs/baseline/TEST_ROM_BASELINE.csv', 'docs/baseline/TEST_ROM_BASELINE.json',
@@ -25,15 +25,21 @@ PUBLIC_EVIDENCE = {
     'docs/cp034_verification/ACCURACY_CURRENT.csv', 'docs/cp034_verification/COMPATIBILITY_CURRENT.csv',
     'docs/cp034_verification/FAIL_QUEUE.json', 'docs/cp034_verification/RETEST_UNRESOLVED.json',
     'docs/cp034_verification/RUN_SCOPE.txt',
-    'docs/cp035_verification/VERIFICATION.txt',
+    'docs/cp035_verification/VERIFICATION.txt', 'docs/cp036_verification/VERIFICATION.txt',
+}
+
+UI_ASSETS = {
+    "assets/screenshots/preferences-light.png",
+    "assets/screenshots/preferences-dark.png",
+    "assets/screenshots/controller-small.png",
 }
 
 def allowed(path):
     p = pathlib.PurePosixPath(path)
-    if path in ROOT_FILES or path in PUBLIC_EVIDENCE:
+    if path in ROOT_FILES or path in PUBLIC_EVIDENCE or path in UI_ASSETS:
         return True
     if len(p.parts) == 2 and p.parts[0] == 'docs':
-        return p.name in PUBLIC_DOCS or bool(re.fullmatch(r'CP\d{3}_(?:ACCURACY_ARCHIVE|COMPATIBILITY_ARCHIVE|SUMMARY|CX4|CONTROLLER_ST010)\.md', p.name)) and p.name != 'CP035_SUMMARY.md'
+        return p.name in PUBLIC_DOCS or bool(re.fullmatch(r'CP\d{3}_(?:ACCURACY_ARCHIVE|COMPATIBILITY_ARCHIVE|SUMMARY|CX4|CONTROLLER_ST010)\.md', p.name)) and p.name not in {'CP035_SUMMARY.md','CP036_SUMMARY.md'}
     if p.parts[0] in ('src', 'include', 'tests'):
         return p.suffix in {'.cpp', '.hpp', '.h', '.py'}
     if p.parts[0] == 'tools':
@@ -45,7 +51,7 @@ def allowed(path):
     if p.parts[0] == 'third_party':
         return p.name == 'LICENSE' and p.parts[1] in {'ciphernes_ui', 'ciphersms_ui'}
     if p.parts[:2] == ('.github', 'workflows'):
-        return p.name in {'linux-ci.yml', 'release-0.3.yml'}
+        return p.name in {'linux-ci.yml', 'release-0.3.1.yml'}
     return False
 
 
@@ -53,8 +59,8 @@ def audit(root, paths):
     paths = set(paths)
     extra = sorted(p for p in paths if not allowed(p))
     assert not extra, f'Non-release files: {extra}'
-    required = ROOT_FILES | PUBLIC_EVIDENCE | {f'docs/{x}' for x in PUBLIC_DOCS} | {
-        '.github/workflows/linux-ci.yml', '.github/workflows/release-0.3.yml',
+    required = ROOT_FILES | PUBLIC_EVIDENCE | UI_ASSETS | {f'docs/{x}' for x in PUBLIC_DOCS} | {
+        '.github/workflows/linux-ci.yml', '.github/workflows/release-0.3.1.yml',
         'assets/CipherSNES_icon.png', 'assets/CipherSNES_icon_256.png', 'assets/CipherSNES_about.ppm',
         'tools/diagnostic_probe.cpp', 'packaging/package-release.sh', 'packaging/verify-release.py',
         'third_party/ciphernes_ui/LICENSE', 'third_party/ciphersms_ui/LICENSE',

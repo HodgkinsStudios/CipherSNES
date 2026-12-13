@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.1 — frontend modernization (CP036 candidate)
+
+- CipherNES-style six-menu desktop, theme system, optional Cairo typography, status bar, seven-category Preferences and controller/hotkey panels.
+- Persistent host controller choice, keyboard menu navigation, host master volume, optional presentation filter, recording folder shortcut and TAS countdown.
+- Bounded compressed frontend rewind with framebuffer deltas, stereo reverse audio and TAS branch cursor; existing v24/v25 states and CSNTAS1 format retained.
+- Native Linux candidate metadata and manual prerelease workflow; all hardware/API files and ROM verdicts unchanged.
+
 ## v0.3 — prepared release candidate (CP035)
 
 - Prepare version 0.3.0, Linux package and explicit manual prerelease workflow; no GitHub publication performed.

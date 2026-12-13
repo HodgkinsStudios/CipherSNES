@@ -1,6 +1,6 @@
 # CipherSNES — Diagnostic accuracy working results
 
-**Version 0.3.0 release candidate · CP035 preparation · recorded evidence through CP034 · 2026-12-11 · Native Linux**
+**Version 0.3.1 release candidate · CP036 frontend · recorded evidence through CP034 · 2026-12-13 · Native Linux**
 
 Frozen historical baseline: [ACCURACY_STATUS.md](ACCURACY_STATUS.md). Diagnostic verdicts unchanged; no diagnostic ROM sweep. Eleven synthetic CTests passed, new SPC700 bus-order regression.
 
@@ -10,7 +10,7 @@ Frozen historical baseline: [ACCURACY_STATUS.md](ACCURACY_STATUS.md). Diagnostic
 | FAIL | 31 | 14.16% | 22 |
 | UNVERIFIED | 66 | 30.14% | 57 |
 
-Full evidence: [CP034 CSV](cp034_verification/ACCURACY_CURRENT.csv). See [CP034 summary](CP034_SUMMARY.md) and [CP035 release verification](cp035_verification/VERIFICATION.txt).
+Full evidence: [CP034 CSV](cp034_verification/ACCURACY_CURRENT.csv). See [CP034 summary](CP034_SUMMARY.md) and [CP035 release verification](cp035_verification/VERIFICATION.txt). See [CP036 frontend verification](cp036_verification/VERIFICATION.txt) for this UI-only update.
 
 | ID | ROM name | SHA-256 | Previous | Current | Evidence scope |
 |---|---|---|---|---|---|

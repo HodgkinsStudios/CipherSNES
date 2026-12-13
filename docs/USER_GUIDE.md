@@ -1,35 +1,38 @@
-# CipherSNES — User guide (v0.3 candidate)
+# CipherSNES — User guide (v0.3.1 candidate)
 
-[Back to README](../README.md) · [Install/build](PLATFORMS.md)
+[Back to README](../README.md) · [Install/build](PLATFORMS.md) · [Frontend design](UI_UPGRADE_CP036.md)
 
-## Getting started
+Open a legally obtained raw SNES cartridge or supported ZIP through File → Open ROM or drag-and-drop. Region and cartridge hardware are detected automatically. No ROMs or firmware are bundled.
 
-Launch `CipherSNES` (installed package) or `./build-cmake/CipherSNES` (source build). Use File → Load Rom, the native chooser or typed-path fallback, or drag a supported raw cartridge or ZIP onto the window. Use legally obtained cartridge images. Region and cartridge hardware are detected by the core. Compatibility is scoped to the actual boards and titles tested.
-
-## Desktop controls
+## Menus
 
 | Menu | Function |
 |---|---|
-| File | Load raw/ZIP ROM, reset, optional user-supplied 64-byte SPC700 IPL, quit |
-| Input | Connect/disconnect two ports, standard pad and mouse, port 2 Super Scope or single Justifier |
-| Configure | Two-port bindings and hotkeys, save/reset/unassign, display mode and speed |
-| System | Pause, save/load and choose among five slots, enable bounded rewind |
-| Record | PNG and AVI capture; optional custom directory |
-| Audio | Mute and eight individual S-DSP voices |
-| TAS | Record/replay two standard pad masks per frame from a compatible state |
-| Cheats | SNES Game Genie read patches and canonical 7E/7F WRAM PAR writes |
-| Help | About CipherSNES |
+| File | Open ROM, import user-supplied SPC700 IPL, quit |
+| Emulation | Pause, reset, cartridge reload, states/slots, speed, enable rewind |
+| View | Windowed, fullscreen, stretched, status bar, integer scaling, experimental video filter, screenshot |
+| Settings | Preferences, controller configuration, ports, mute, DSP voices |
+| Tools | Video recording, TAS, cheats, Game Genie encoder/decoder, hardware information |
+| Help | Keyboard shortcuts, About |
 
-Defaults: Ctrl+O open, Ctrl+Q quit, F2 reset, P pause, F5 save, F8 load, F6 next slot, F9 PNG, F10 start AVI, F12 stop AVI, F11 fullscreen, Esc cycles windowed/fullscreen/stretched (or closes an open panel/menu), R held for enabled rewind, T held for fast-forward. Opening controller remapping pauses emulation. Input bindings and hotkeys persist.
+Ctrl+F1 opens keyboard menu navigation; arrows, Enter and Escape navigate. Ctrl+O opens a ROM; Ctrl+Q quits. F2 resets, Shift+F2 reloads the cartridge, P pauses, F5 saves, F8 loads, F6 selects the next slot, F9 captures a PNG, F10 starts and F12 stops AVI, F11 toggles fullscreen, Escape cycles display modes (or closes a panel). Hold R for enabled rewind or T for fast-forward. Settings panels suspend emulation; held inputs are suppressed on return.
 
-Rewind is opt-in and bounded to 100 snapshots/64 MiB; capture writes raw game frames and stereo 32 kHz PCM, stops on resolution change. TAS requires compatible states, standard pads and all eight voices; capture, cheats and rewind have mutual restrictions. Cheats default disabled; PAR writes are deliberately limited to canonical WRAM. These are user tools, not compatibility-test workarounds.
+## Preferences and controllers
+
+The seven categories are General, Video, Audio, Input, Emulation, Recording and Advanced. Appearance supports System, Light and Dark; changes save automatically. Host volume is separate from recorded samples. The optional filter is a frontend horizontal RGB presentation filter, not a calibrated analog decoder. Native RGB is default.
+
+Controller configuration has two port tabs plus a Hotkeys view. Click the keyboard or pad binding, then press the desired control. Select device to cycle Auto, Keyboard only or available controllers. Save commits bindings and device choice; Return discards edits since Save. All twelve SNES buttons are present. Standard pads and mouse are available on both ports; port 2 also supports Super Scope and single Justifier. Port settings may disconnect devices. The primary desktop retains exclusive gamepad/keyboard game input switching; keyboard hotkeys continue to work.
+
+## Recording, rewind and TAS
+
+PNG and AVI use native unfiltered game frames; AVI includes stereo 32 kHz PCM and stops on resolution change. Video notification, timer and output folder can be set in Recording. Open recording directory uses the desktop file manager. Rewind is opt-in, up to 600 snapshots within the 64 MiB history budget; resolution changes clear history. It requires supported transient states and standard pads, all voices, no AVI or active cheats. TAS requires compatible states and standard pads with all voices. Optional three-second countdown precedes recording; rewind can branch recording or move playback cursor. The CSNTAS1 movie format is unchanged. Cheats default disabled; PAR writes remain limited to canonical WRAM. ST010 and XBAND states/rewind/TAS remain unsupported.
 
 ## Saves and firmware
 
-Default data directory: `~/.local/share/HodgkinsStudios/CipherSNES/` (or `$XDG_DATA_HOME/HodgkinsStudios/CipherSNES/`). Back up the entire directory before upgrading. Ordinary states write v24; assembled PowerFest writes v25. Do not exchange states between different ROM identities or cartridge configurations. ST010 and XBAND states/rewind/TAS are unsupported. Physical desktop PowerFest rewind/TAS is not certified.
+Default user data: `~/.local/share/HodgkinsStudios/CipherSNES/` or `$XDG_DATA_HOME/HodgkinsStudios/CipherSNES/`. Back up this directory before upgrading. Ordinary states write v24; assembled PowerFest writes v25. Do not exchange states between ROM identities/configurations.
 
-- [PowerFest four-chip manifest](POWERFEST_BOARD.md): requires the four raw component images; timer and partial tournament behavior are experimental.
-- [ST010 sidecar](ST010_BOARD.md): use a raw cartridge file and authorized 53,248-byte firmware; ZIP sidecar resolution is unsupported.
-- [XBAND](XBAND_BOARD.md): incomplete experimental disconnected interface, not online service support.
+- [PowerFest](POWERFEST_BOARD.md): explicit four-chip manifest, partial experimental board/tournament support.
+- [ST010](ST010_BOARD.md): raw cartridge and authorized 53,248-byte sidecar; no ZIP sidecar support.
+- [XBAND](XBAND_BOARD.md): incomplete experimental disconnected board.
 
-No game ROM, firmware or external diagnostic binaries are provided. [Current compatibility](COMPATIBILITY_CURRENT.md) is startup-only; [known problems](PROBLEM_ROMS.md) and [historical UI guide](UI_UPGRADE_CP010.md) describe evidence and limitations.
+[Current compatibility](COMPATIBILITY_CURRENT.md) is startup-only; [known problems](PROBLEM_ROMS.md) describes outstanding issues. Physical controller/desktop/audio testing remains separate from automated tests.

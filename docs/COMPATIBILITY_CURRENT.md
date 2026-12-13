@@ -1,6 +1,6 @@
 # CipherSNES — Game compatibility working results
 
-**Version 0.3.0 release candidate · CP035 preparation · recorded evidence through CP034 · 2026-12-11 · Native Linux**
+**Version 0.3.1 release candidate · CP036 frontend · recorded evidence through CP034 · 2026-12-13 · Native Linux**
 
 Frozen historical baseline: [COMPATIBILITY_STATUS.md](COMPATIBILITY_STATUS.md). CP033 idle retests promoted two titles. CP034 targeted traces and SPC bus correction did not resolve five retested stalls. Two PowerFest passes (#592 scoring and #593 Lost Levels) remain conditional on the explicit four-chip `.pf94` configuration; not standalone passes. Firearm prototype (#248) and standalone PowerFest Kart (#594) have later graphics defects. PASS is title/menu or equivalent, not full gameplay. No full final-core sweep. See [remaining problems](PROBLEM_ROMS.md).
 
@@ -10,7 +10,7 @@ Frozen historical baseline: [COMPATIBILITY_STATUS.md](COMPATIBILITY_STATUS.md). 
 | FAIL | 3 | 0.30% | 3 |
 | UNVERIFIED | 18 | 1.83% | 18 |
 
-Full evidence: [CP034 CSV](cp034_verification/COMPATIBILITY_CURRENT.csv). See [CP034 summary](CP034_SUMMARY.md) and [CP035 release verification](cp035_verification/VERIFICATION.txt).
+Full evidence: [CP034 CSV](cp034_verification/COMPATIBILITY_CURRENT.csv). See [CP034 summary](CP034_SUMMARY.md) and [CP035 release verification](cp035_verification/VERIFICATION.txt). See [CP036 frontend verification](cp036_verification/VERIFICATION.txt) for this UI-only update.
 
 | ID | ROM name | SHA-256 | Previous | Current | Evidence scope |
 |---|---|---|---|---|---|

@@ -68,6 +68,7 @@ struct SDLApi {
     void (*DestroyRenderer)(SDL_Renderer*);
     SDL_Texture* (*CreateTexture)(SDL_Renderer*, Uint32, int, int, int);
     void (*DestroyTexture)(SDL_Texture*);
+    int (*SetTextureBlendMode)(SDL_Texture*, int);
     int (*UpdateTexture)(SDL_Texture*, const SDL_Rect*, const void*, int);
     int (*SetRenderDrawColor)(SDL_Renderer*, Uint8, Uint8, Uint8, Uint8);
     int (*SetRenderDrawBlendMode)(SDL_Renderer*, int);
@@ -125,7 +126,7 @@ struct SDLApi {
         SetWindowMinimumSize = NULL; SetWindowFullscreen = NULL;
         GetWindowID = NULL; GetWindowSize = NULL;
         CreateRenderer = NULL; DestroyRenderer = NULL; CreateTexture = NULL;
-        DestroyTexture = NULL; UpdateTexture = NULL; SetRenderDrawColor = NULL;
+        DestroyTexture = NULL; SetTextureBlendMode = NULL; UpdateTexture = NULL; SetRenderDrawColor = NULL;
         SetRenderDrawBlendMode = NULL; RenderClear = NULL; RenderCopy = NULL;
         RenderFillRect = NULL; RenderDrawRect = NULL; RenderDrawLine = NULL; RenderReadPixels = NULL;
         RenderPresent = NULL; GetRendererOutputSize = NULL; PollEvent = NULL;
@@ -166,7 +167,8 @@ struct SDLApi {
         LOAD_SDL(SetWindowMinimumSize); LOAD_SDL(SetWindowFullscreen);
         LOAD_SDL(GetWindowID); LOAD_SDL(GetWindowSize);
         LOAD_SDL(CreateRenderer); LOAD_SDL(DestroyRenderer); LOAD_SDL(CreateTexture);
-        LOAD_SDL(DestroyTexture); LOAD_SDL(UpdateTexture); LOAD_SDL(SetRenderDrawColor);
+        LOAD_SDL(DestroyTexture); LOAD_SDL(UpdateTexture);
+        symbol(SetTextureBlendMode, "SDL_SetTextureBlendMode"); LOAD_SDL(SetRenderDrawColor);
         LOAD_SDL(SetRenderDrawBlendMode); LOAD_SDL(RenderClear); LOAD_SDL(RenderCopy);
         LOAD_SDL(RenderFillRect); LOAD_SDL(RenderDrawRect); LOAD_SDL(RenderDrawLine);
         LOAD_SDL(RenderReadPixels);
@@ -476,15 +478,17 @@ std::string scancodeName(SDL_Scancode key) {
     if (key >= SDL_SCANCODE_A && key <= SDL_SCANCODE_Z) return std::string(1, char('A' + key - SDL_SCANCODE_A));
     if (key >= SDL_SCANCODE_1 && key <= SDL_SCANCODE_9) return std::string(1, char('1' + key - SDL_SCANCODE_1));
     switch (key) {
-        case SDL_SCANCODE_0: return "0"; case SDL_SCANCODE_UP: return "UpArrow"; case SDL_SCANCODE_DOWN: return "DownArrow";
-        case SDL_SCANCODE_LEFT: return "LeftArrow"; case SDL_SCANCODE_RIGHT: return "RightArrow";
+        case SDL_SCANCODE_0: return "0"; case SDL_SCANCODE_UP: return "Up arrow"; case SDL_SCANCODE_DOWN: return "Down arrow";
+        case SDL_SCANCODE_LEFT: return "Left arrow"; case SDL_SCANCODE_RIGHT: return "Right arrow";
+        case SDL_SCANCODE_LSHIFT: return "Left Shift"; case SDL_SCANCODE_RSHIFT: return "Right Shift";
+        case SDL_SCANCODE_LCTRL: return "Left Ctrl"; case SDL_SCANCODE_RCTRL: return "Right Ctrl";
         case SDL_SCANCODE_RETURN: return "Enter"; case SDL_SCANCODE_BACKSPACE: return "Back";
         case SDL_SCANCODE_SPACE: return "Space"; case SDL_SCANCODE_MINUS: return "Minus"; case SDL_SCANCODE_EQUALS: return "Equals";
         case SDL_SCANCODE_F1: return "F1"; case SDL_SCANCODE_F2: return "F2"; case SDL_SCANCODE_F3: return "F3";
         case SDL_SCANCODE_F4: return "F4"; case SDL_SCANCODE_F5: return "F5"; case SDL_SCANCODE_F6: return "F6";
         case SDL_SCANCODE_F7: return "F7"; case SDL_SCANCODE_F8: return "F8"; case SDL_SCANCODE_F9: return "F9";
         case SDL_SCANCODE_F10: return "F10"; case SDL_SCANCODE_F11: return "F11"; case SDL_SCANCODE_F12: return "F12";
-        default: return "Unassigned";
+        default: return key?"Key "+std::to_string(key):"Unassigned";
     }
 }
 

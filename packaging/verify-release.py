@@ -20,7 +20,7 @@ for name, (total, expected, ident, filename) in expected_suites.items():
     assert len({r[ident] for r in rows}) == total, f'{name}: duplicate entry ID'
     assert all(re.fullmatch(r'[0-9a-f]{64}', r['sha256']) for r in rows), f'{name}: invalid SHA-256'
     report = (root / 'docs' / f'{name}_CURRENT.md').read_text()
-    assert 'Version 0.3.0 release candidate' in report and 'through CP034' in report
+    assert 'Version 0.3.1 release candidate' in report and 'through CP034' in report
     # Compare every table identity, original filename, previous and current verdict, not just hash presence.
     parsed = re.findall(r'^\| (\d+) \| (.*?) \| `([0-9a-f]{64})` \| (\w+) \| (\w+) \|', report, re.M)
     assert len(parsed) == total, f'{name}: report row count {len(parsed)}'
@@ -41,14 +41,19 @@ for name, (total, expected, ident, filename) in expected_suites.items():
     print(name, dict(collections.Counter(r['status'] for r in rows)), f'({total} exact rows match)')
 
 readme = (root / 'README.md').read_text()
-assert '965 of 986' in readme and '97.87%' in readme and '122 / 219' in readme and '11 / 11' in readme
-notes = (root / 'docs/RELEASE_NOTES_v0.3.md').read_text()
+assert '965 of 986' in readme and '97.87%' in readme and '122 / 219' in readme and '12 / 12' in readme
+notes = (root / 'docs/RELEASE_NOTES_v0.3.1.md').read_text()
 assert '| Games | 965 | 3 | 18 | 986 |' in notes and '| Diagnostic ROMs | 122 | 31 | 66 | 219 |' in notes
-assert 'VERSION 0.3.0' in (root / 'CMakeLists.txt').read_text()
-for file, marker in [('src/desktop/main.cpp','VERSION 0.3.0'), ('src/frontend_x11.cpp','v0.3.0'), ('src/frontend/MainWindow.cpp','"0.3.0"'), ('packaging/package-release.sh','Version: 0.3.0')]:
+assert 'VERSION 0.3.1' in (root / 'CMakeLists.txt').read_text()
+for file, marker in [('src/desktop/main.cpp','Version 0.3.1'), ('src/frontend_x11.cpp','v0.3.1'), ('src/frontend/MainWindow.cpp','"0.3.1"'), ('packaging/package-release.sh','Version: 0.3.1')]:
     assert marker in (root / file).read_text(), file
-assert ET.parse(root / 'packaging/io.github.HodgkinsStudios.CipherSNES.metainfo.xml').find('./releases/release').attrib['version'] == '0.3.0'
-workflow = (root / '.github/workflows/release-0.3.yml').read_text()
-assert 'workflow_dispatch:' in workflow and 'gh release create v0.3' in workflow and '  push:' not in workflow
+assert ET.parse(root / 'packaging/io.github.HodgkinsStudios.CipherSNES.metainfo.xml').find('./releases/release').attrib['version'] == '0.3.1'
+workflow = (root / '.github/workflows/release-0.3.1.yml').read_text()
+assert 'workflow_dispatch:' in workflow and 'gh release create v0.3.1' in workflow
+assert "paths: ['.github/workflows/release-0.3.1.yml']" in workflow
+assert workflow.count("github.event.head_commit.message == 'Release CipherSNES v0.3.1 (CP037)'") == 2
+assert 'default: false' in workflow and 'inputs.publish == true' in workflow
+assert '--prerelease' in workflow and 'git ls-remote --exit-code --tags' in workflow
+assert workflow.index('ctest --test-dir') < workflow.index('gh release create v0.3.1')
 assert not (root / '.github/workflows/release-0.2.yml').exists()
-print('Release documentation, queues, version and manual publication gate: PASS')
+print('Release documentation, queues, version and authorized publication gate: PASS')

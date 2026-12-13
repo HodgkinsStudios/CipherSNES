@@ -1,6 +1,6 @@
 # CipherSNES — Unresolved game ROMs
 
-**v0.3 candidate · CP034 recorded evidence: 3 FAIL, 18 UNVERIFIED.** These are exact archive entries, not claims of bad dumps. Wait patterns are observations, not established causes. See [current register](COMPATIBILITY_CURRENT.md) for hashes and evidence provenance.
+**v0.3.1 candidate · CP034 recorded evidence: 3 FAIL, 18 UNVERIFIED.** These are exact archive entries, not claims of bad dumps. Wait patterns are observations, not established causes. See [current register](COMPATIBILITY_CURRENT.md) for hashes and evidence provenance.
 
 ## FAIL
 
