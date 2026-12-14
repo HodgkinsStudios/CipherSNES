@@ -42,4 +42,11 @@ for p in dest.glob('docs/CP*.md'):
     after = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', replace, before)
     if before != after:
         p.write_text(after)
+# Avoid exposing private Drive file/folder identifiers in public derivatives; originals remain frozen.
+for p in dest.glob('docs/*.md'):
+    before = p.read_text()
+    after = re.sub(r'\[([^\]]+)\]\(https://drive\.google\.com/[^)]+\)', r'\1 (private checkpoint)', before)
+    after = re.sub(r'https://drive\.google\.com/[^\s<>)]+', '[private Drive reference]', after)
+    if after != before:
+        p.write_text(after)
 audit.audit(dest, paths)

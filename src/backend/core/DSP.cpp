@@ -5,6 +5,11 @@
 namespace snes {
 namespace {
 
+static int signedWord(int value) {
+    const unsigned bits = static_cast<unsigned>(value) & 0xffffu;
+    return bits < 0x8000u ? static_cast<int>(bits) : static_cast<int>(bits) - 0x10000;
+}
+
 static int signExtend4(unsigned value) {
     return (value & 8u) ? static_cast<int>(value) - 16 : static_cast<int>(value);
 }
@@ -113,10 +118,7 @@ s16 DSP::clamp16(int value) {
 
 u8 DSP::readRegister(u8 address) const {
     address &= 0x7Fu;
-    const unsigned voice = address >> 4;
-    const unsigned reg = address & 0x0Fu;
-    if (voice < VoiceCount && reg == 8u)
-        return static_cast<u8>((voices_[voice].envelope >> 4) & 0x7Fu);
+    // ENVX and OUTX are published register latches, not live voice state.
     return registers_[address];
 }
 
@@ -240,57 +242,54 @@ void DSP::updateEnvelope(unsigned index) {
     const u8 adsr2 = registers_[index * 16u + 6u];
     const u8 gain = registers_[index * 16u + 7u];
 
-    if ((adsr1 & 0x80u) == 0) {
-        if ((gain & 0x80u) == 0) {
-            voice.envelope = (gain & 0x7Fu) << 4;
-            return;
-        }
-        const unsigned rate = gain & 0x1Fu;
-        if (!rateTriggered(rate)) return;
-        ++voice.envelopeCounter;
-        switch ((gain >> 5) & 3u) {
-            case 0: voice.envelope -= 32; break;
-            case 1: voice.envelope -= 1; voice.envelope -= voice.envelope >> 8; break;
-            case 2: voice.envelope += 32; break;
-            default: voice.envelope += voice.envelope < 0x600 ? 32 : 8; break;
-        }
-        voice.envelope = std::max(0, std::min(0x7FF, voice.envelope));
-        return;
-    }
-
-    if (voice.envelopeState == 0) {
-        const unsigned attack = adsr1 & 0x0Fu;
-        const unsigned rate = attack == 15u ? 31u : attack * 2u + 1u;
-        if (rateTriggered(rate)) {
-            ++voice.envelopeCounter;
-            voice.envelope += attack == 15u ? 1024 : 32;
-            if (voice.envelope >= 0x7FF) {
-                voice.envelope = 0x7FF;
-                voice.envelopeState = 1;
-                voice.envelopeCounter = 0;
-            }
-        }
-    } else if (voice.envelopeState == 1) {
-        const unsigned rate = ((adsr1 >> 4) & 7u) * 2u + 16u;
-        if (rateTriggered(rate)) {
-            ++voice.envelopeCounter;
-            voice.envelope -= 1;
-            voice.envelope -= voice.envelope >> 8;
-        }
-        const int sustainLevel = (((adsr2 >> 5) & 7u) + 1u) * 0x100;
-        if (voice.envelope <= sustainLevel) {
-            voice.envelopeState = 2;
-            voice.envelopeCounter = 0;
+    // The envelope mode machine operates on the tentative envelope every
+    // sample, even when GAIN is selected or the rate counter does not latch
+    // the new envelope. Only the visible amplitude is gated by the rate.
+    int candidate = voice.envelope;
+    // CP040 and older states stored a nonnegative update count in this slot.
+    // New states encode the signed tentative latch as -(4096 + candidate),
+    // so old v24/v25 files retain their byte layout and can be migrated lazily.
+    const int hidden = voice.envelopeCounter <= -4064 && voice.envelopeCounter >= -7167
+        ? -voice.envelopeCounter - 4096 : voice.envelope;
+    unsigned rate = 31;
+    u8 levelData = adsr2;
+    if (adsr1 & 0x80u) {
+        if (voice.envelopeState == 0) {
+            rate = (adsr1 & 15u) * 2u + 1u;
+            candidate += rate == 31u ? 1024 : 32;
+        } else {
+            --candidate;
+            candidate -= candidate >> 8;
+            rate = voice.envelopeState == 1 ? ((adsr1 >> 4) & 7u) * 2u + 16u : adsr2 & 31u;
         }
     } else {
-        const unsigned rate = adsr2 & 0x1Fu;
-        if (rateTriggered(rate)) {
-            ++voice.envelopeCounter;
-            voice.envelope -= 1;
-            voice.envelope -= voice.envelope >> 8;
+        levelData = gain;
+        if ((gain & 0x80u) == 0) {
+            candidate = (gain & 0x7Fu) << 4;
+        } else {
+            rate = gain & 31u;
+            switch ((gain >> 5) & 3u) {
+                case 0: candidate -= 32; break;
+                case 1: --candidate; candidate -= candidate >> 8; break;
+                case 2: candidate += 32; break;
+                default: candidate += static_cast<unsigned>(hidden) < 0x600u ? 32 : 8; break;
+            }
         }
     }
-    voice.envelope = std::max(0, std::min(0x7FF, voice.envelope));
+    if (voice.envelopeState == 1 && (candidate >> 8) == (levelData >> 5)) {
+        voice.envelopeState = 2;
+    }
+    // Retain the pre-clamp candidate even when the rate does not fire.
+    voice.envelopeCounter = -(4096 + candidate);
+    if (candidate < 0 || candidate > 0x7ff) {
+        candidate = std::max(0, std::min(0x7ff, candidate));
+        if (voice.envelopeState == 0) {
+            voice.envelopeState = 1;
+        }
+    }
+    if (rateTriggered(rate)) {
+        voice.envelope = candidate;
+    }
 }
 
 s16 DSP::interpolatedSample(const Voice& voice) const {
@@ -317,15 +316,24 @@ bool DSP::rateTriggered(unsigned rate) const {
 
 s16 DSP::nextVoiceSample(unsigned index, unsigned effectivePitch) {
     Voice& voice = voices_[index];
-    if (!voice.keyedOn || voice.ended) return 0;
+    if (!voice.keyedOn || voice.ended) {
+        registers_[index * 16u + 8u] = 0;
+        registers_[index * 16u + 9u] = 0;
+        return 0;
+    }
 
-    updateEnvelope(index);
-    if (!voice.keyedOn) return 0;
+    // The envelope applied to the current output is the one already
+    // latched by the previous envelope calculation. Calculate the next
+    // envelope after publishing this sample (sample-level approximation).
+    const int outputEnvelope = voice.envelope;
 
     s16 sample = interpolatedSample(voice);
     if (registers_[0x3Du] & (1u << index))
         sample = static_cast<s16>((static_cast<s16>(noiseLfsr_ << 1)) >> 1);
-    sample = static_cast<s16>((static_cast<int>(sample) * voice.envelope) >> 11);
+    sample = static_cast<s16>((static_cast<int>(sample) * outputEnvelope) >> 11);
+    registers_[index * 16u + 8u] = static_cast<u8>((outputEnvelope >> 4) & 0x7Fu);
+    registers_[index * 16u + 9u] = static_cast<u8>(sample >> 8);
+    updateEnvelope(index);
 
     voice.phase += std::min(0x3FFFu, effectivePitch);
     while (voice.phase >= 0x1000u) {
@@ -343,8 +351,6 @@ s16 DSP::nextVoiceSample(unsigned index, unsigned effectivePitch) {
             decodeBlock(voice);
         }
     }
-    registers_[index * 16u + 8u] = static_cast<u8>((voice.envelope >> 4) & 0x7Fu);
-    registers_[index * 16u + 9u] = static_cast<u8>(sample >> 8);
     return sample;
 }
 
@@ -387,11 +393,11 @@ void DSP::stepSample() {
         const int voiceLeft = (static_cast<int>(sample) * voices_[i].leftVolume) >> 7;
         const int voiceRight = (static_cast<int>(sample) * voices_[i].rightVolume) >> 7;
         if (voiceOutputMask_ & (1u << i)) {
-            dryLeft += voiceLeft;
-            dryRight += voiceRight;
+            dryLeft = clamp16(dryLeft + voiceLeft);
+            dryRight = clamp16(dryRight + voiceRight);
             if (registers_[0x4Du] & (1u << i)) {
-                echoInputLeft += voiceLeft;
-                echoInputRight += voiceRight;
+                echoInputLeft = clamp16(echoInputLeft + voiceLeft);
+                echoInputRight = clamp16(echoInputRight + voiceRight);
             }
         }
     }
@@ -403,6 +409,7 @@ void DSP::stepSample() {
     // The DSP's echo FIR operates on signed 15-bit history entries (the
     // samples fetched from ARAM are first divided by two), and each tap
     // individually truncates its 1.7 fixed-point product by six bits.
+    // FIR0 selects the oldest entry; FIR7 selects the freshly read sample.
     // Intermediate taps 0..6 wrap to 16 bits, *only* the final seventh-index
     // tap uses saturation. Saturating the whole 32-bit sum, as CP20 did,
     // produces different results whenever the FIR gain exceeds unity.
@@ -413,29 +420,28 @@ void DSP::stepSample() {
     auto fir = [&](const s16* history) -> int {
         int sum = 0;
         for (unsigned tap = 0; tap < 7u; ++tap) {
-            const unsigned sampleIndex = (echoHistoryIndex_ - tap) & 7u;
+            const unsigned sampleIndex = (echoHistoryIndex_ + 1u + tap) & 7u;
             const int coefficient = static_cast<s8>(registers_[tap * 0x10u + 0x0Fu]);
             sum += (static_cast<int>(history[sampleIndex]) * coefficient) >> 6;
         }
         // Wrap (not clamp) the seven-tap partial sum to signed 16 bits.
-        const unsigned wrapped = static_cast<unsigned>(sum) & 0xFFFFu;
-        sum = wrapped < 0x8000u ? static_cast<int>(wrapped) : static_cast<int>(wrapped) - 0x10000;
+        sum = signedWord(sum);
         const int lastCoeff = static_cast<s8>(registers_[0x7Fu]);
-        const unsigned lastIndex = (echoHistoryIndex_ - 7u) & 7u;
-        sum += (static_cast<int>(history[lastIndex]) * lastCoeff) >> 6;
+        const unsigned lastIndex = echoHistoryIndex_;
+        sum += signedWord((static_cast<int>(history[lastIndex]) * lastCoeff) >> 6);
         return static_cast<int>(clamp16(sum)) & ~1;
     };
     const int filteredLeft = fir(echoHistoryLeft_);
     const int filteredRight = fir(echoHistoryRight_);
 
-    int left = (dryLeft * static_cast<s8>(registers_[0x0Cu])) >> 7;
-    int right = (dryRight * static_cast<s8>(registers_[0x1Cu])) >> 7;
-    left += (filteredLeft * static_cast<s8>(registers_[0x2Cu])) >> 7;
-    right += (filteredRight * static_cast<s8>(registers_[0x3Cu])) >> 7;
+    int left = signedWord((dryLeft * static_cast<s8>(registers_[0x0Cu])) >> 7);
+    int right = signedWord((dryRight * static_cast<s8>(registers_[0x1Cu])) >> 7);
+    left += signedWord((filteredLeft * static_cast<s8>(registers_[0x2Cu])) >> 7);
+    right += signedWord((filteredRight * static_cast<s8>(registers_[0x3Cu])) >> 7);
 
     const int feedback = static_cast<s8>(registers_[0x0Du]);
-    const s16 echoWriteLeft = clamp16(echoInputLeft + ((filteredLeft * feedback) >> 7));
-    const s16 echoWriteRight = clamp16(echoInputRight + ((filteredRight * feedback) >> 7));
+    const s16 echoWriteLeft = static_cast<s16>(clamp16(echoInputLeft + signedWord((filteredLeft * feedback) >> 7)) & ~1);
+    const s16 echoWriteRight = static_cast<s16>(clamp16(echoInputRight + signedWord((filteredRight * feedback) >> 7)) & ~1);
     if ((registers_[0x6Cu] & 0x20u) == 0) {
         writeEchoSample(echoAddress, echoWriteLeft);
         writeEchoSample(static_cast<u16>(echoAddress + 2u), echoWriteRight);

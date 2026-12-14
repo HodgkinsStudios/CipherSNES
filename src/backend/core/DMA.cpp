@@ -57,19 +57,22 @@ bool DMA::wramPortConflict(u32 aAddress, u32 bAddress) {
            (aAddress & 0x40E000u) == 0u;
 }
 
-void DMA::transferByte(u32 aAddress, u32 bAddress, bool reverse) {
+void DMA::transferByte(u32 aAddress, u32 bAddress, bool reverse, bool hdmaSlot) {
     const bool aValid = validAAddress(aAddress);
     const bool bValid = !wramPortConflict(aAddress, bAddress);
+    if (hdmaSlot) bus_->clockInternalMasterCycles(4u);
     if (reverse) {
         const u8 value = bValid ? bus_->read(bAddress) : bus_->sampleInvalidDmaBus();
+        if (hdmaSlot) bus_->clockInternalMasterCycles(4u);
         if (aValid) bus_->write(aAddress, value);
     } else {
         const u8 value = aValid ? bus_->read(aAddress) : bus_->sampleInvalidDmaBus();
+        if (hdmaSlot) bus_->clockInternalMasterCycles(4u);
         if (bValid) bus_->write(bAddress, value);
     }
-    // Invalid accesses still occupy a full bus transfer slot. The caller
-    // accounts for the eight master clocks; the Bus suppresses normal CPU
-    // access costs while a DMA/HDMA controller owns the bus.
+    // Invalid accesses still occupy a full slot. HDMA advances both
+    // half-slots here; the legacy general-DMA path still advances eight
+    // clocks in its caller. Bus ownership suppresses CPU access costs.
 }
 
 void DMA::transferChannel(unsigned index) {
@@ -169,8 +172,9 @@ void DMA::initializeHdma() {
 bool DMA::reloadHdmaLineCounter(Channel& c) {
     if (!bus_ || !c.hdmaActive) return false;
     const u32 table = (static_cast<u32>(c.aBank) << 16) | c.tableAddress;
-    const u8 descriptor = bus_->read(table);
-    bus_->clockInternalMasterCycles(8u);
+    bus_->clockInternalMasterCycles(4u);
+    const u8 descriptor = validAAddress(table) ? bus_->read(table) : bus_->sampleInvalidDmaBus();
+    bus_->clockInternalMasterCycles(4u);
     c.tableAddress = static_cast<u16>(c.tableAddress + 1u);
     if (descriptor == 0) {
         c.hdmaActive = false;
@@ -186,12 +190,14 @@ bool DMA::reloadHdmaLineCounter(Channel& c) {
 
     if (c.control & 0x40u) {
         const u32 lowAddress = (static_cast<u32>(c.aBank) << 16) | c.tableAddress;
-        const u8 low = bus_->read(lowAddress);
-        bus_->clockInternalMasterCycles(8u);
+        bus_->clockInternalMasterCycles(4u);
+        const u8 low = validAAddress(lowAddress) ? bus_->read(lowAddress) : bus_->sampleInvalidDmaBus();
+        bus_->clockInternalMasterCycles(4u);
         c.tableAddress = static_cast<u16>(c.tableAddress + 1u);
         const u32 highAddress = (static_cast<u32>(c.aBank) << 16) | c.tableAddress;
-        const u8 high = bus_->read(highAddress);
-        bus_->clockInternalMasterCycles(8u);
+        bus_->clockInternalMasterCycles(4u);
+        const u8 high = validAAddress(highAddress) ? bus_->read(highAddress) : bus_->sampleInvalidDmaBus();
+        bus_->clockInternalMasterCycles(4u);
         c.tableAddress = static_cast<u16>(c.tableAddress + 1u);
         c.indirectAddress = static_cast<u16>(low | (static_cast<u16>(high) << 8));
         // During indirect HDMA, DAS ($43x5/$43x6) holds the indirect
@@ -221,8 +227,7 @@ void DMA::transferHdmaChannel(unsigned index, Channel& c) {
         }
         const u32 bAddress = 0x002100u |
             static_cast<u32>(static_cast<u8>(c.bAddress + bOffset(static_cast<u8>(mode), byte)));
-        transferByte(aAddress, bAddress, reverse);
-        bus_->clockInternalMasterCycles(8u);
+        transferByte(aAddress, bAddress, reverse, true);
         ++bytesTransferred_;
     }
 }
@@ -242,32 +247,33 @@ void DMA::runHdmaScanline() {
     // Real S-CPU HDMA performs each channel's data transfer before doing
     // *any* channel's line-counter/indirect reload.  Interleaving the two
     // passes changes active B-bus contention and transfer timing.
-    bool reload[8] = {};
     for (unsigned i = 0; i < 8u; ++i) {
         if ((hdmaEnable_ & (1u << i)) == 0u) continue;
-        bus_->traceTimingEvent("HDMA_CHANNEL", i, channels_[i].hdmaLinesRemaining);
         Channel& c = channels_[i];
+        bus_->traceTimingEvent("HDMA_CHANNEL", i, c.hdmaLinesRemaining);
         if (!c.hdmaActive) continue;
-        if (c.hdmaLinesRemaining > 0u) {
-            if (c.hdmaDoTransfer) transferHdmaChannel(i, c);
-            --c.hdmaLinesRemaining;
-        }
-        reload[i] = c.hdmaLinesRemaining == 0u;
-        // The descriptor fetch is the eight-clock overhead for a reload;
-        // charge a separate idle eight-clock slot only without a reload.
-        if (!reload[i]) bus_->clockInternalMasterCycles(8u);
-        if (!reload[i]) {
-            const u8 remaining = c.hdmaLinesRemaining == 128u ? 0u :
-                                  static_cast<u8>(c.hdmaLinesRemaining);
-            c.lineCounter = static_cast<u8>((c.hdmaRepeat ? 0x80u : 0u) | remaining);
-            c.hdmaDoTransfer = c.hdmaRepeat;
-        }
+        if (c.hdmaLinesRemaining > 0u && c.hdmaDoTransfer) transferHdmaChannel(i, c);
     }
+    // Advance channels only after all data transfers. Even when the low
+    // seven counter bits do not reach zero, the descriptor address is
+    // driven on the A bus, updating MDR without consuming that byte.
     for (unsigned i = 0; i < 8u; ++i) {
-        if (!reload[i]) continue;
+        if ((hdmaEnable_ & (1u << i)) == 0u) continue;
         Channel& c = channels_[i];
         if (!c.hdmaActive) continue;
-        reloadHdmaLineCounter(c);
+        c.lineCounter = static_cast<u8>(c.lineCounter - 1u);
+        if ((c.lineCounter & 0x7fu) == 0u) {
+            reloadHdmaLineCounter(c);
+        } else {
+            c.hdmaLinesRemaining = c.lineCounter & 0x7fu;
+            c.hdmaRepeat = (c.lineCounter & 0x80u) != 0u;
+            c.hdmaDoTransfer = c.hdmaRepeat;
+            const u32 table = (static_cast<u32>(c.aBank) << 16) | c.tableAddress;
+            bus_->clockInternalMasterCycles(4u);
+            if (validAAddress(table)) bus_->read(table);
+            else bus_->sampleInvalidDmaBus();
+            bus_->clockInternalMasterCycles(4u);
+        }
     }
     bus_->traceTimingEvent("HDMA_TRANSFER_END", 0, displacedDma ? 1u : 0u);
     if (!displacedDma) bus_->endDmaBusOwnership();

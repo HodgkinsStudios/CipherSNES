@@ -42,11 +42,20 @@ void SPC700::write(u16 address, u8 value) {
     apu_->writeSpcMemory(address, value);
     if (apu_->traceEnabled_) apu_->recordBusAccess(APU::BusKind::Write, address, value, before);
 }
+// Charge an internal phase at its actual position rather than at instruction
+// retirement. spcBusCycles_ counts all explicitly scheduled nominal cycles.
+void SPC700::idle(unsigned count) {
+    if (!apu_ || !apu_->spcInstructionActive_) return;
+    apu_->spcBusCycles_ += count;
+    const u64 before = apu_->cycles_;
+    apu_->advanceSpcCpuCycles(count, APU::BusDomain::Internal);
+    if (apu_->traceEnabled_) apu_->recordIdle(count, before);
+}
 // Unlike an ordinary memory store, most SPC700 MOV-to-memory opcodes first
 // issue a real read of the destination. That read has observable side effects
 // for $FD-$FF (TnOUT read-and-clear), even though the subsequent write to
 // those registers does nothing. MOV dp,dp and read-modify-write operations
-// have their own bus sequence and must not use this helper.
+// and MOV (X)+ have their own bus sequence and must not use this helper.
 void SPC700::movWrite(u16 address, u8 value) {
     (void)read(address);
     write(address, value);
@@ -55,10 +64,10 @@ void SPC700::movWrite(u16 address, u8 value) {
 u8 SPC700::fetch8() { const u8 value = read(pc_, true); ++pc_; return value; }
 u16 SPC700::fetch16() { const u8 lo = fetch8(); return static_cast<u16>(lo | (static_cast<u16>(fetch8()) << 8)); }
 u16 SPC700::dpAddress(u8 offset) const { return static_cast<u16>((psw_ & DirectPage ? 0x0100u : 0u) | offset); }
-u16 SPC700::dpXAddress(u8 offset) const { return dpAddress(static_cast<u8>(offset + x_)); }
-u16 SPC700::dpYAddress(u8 offset) const { return dpAddress(static_cast<u8>(offset + y_)); }
+u16 SPC700::dpXAddress(u8 offset) { idle(); return dpAddress(static_cast<u8>(offset + x_)); }
+u16 SPC700::dpYAddress(u8 offset) { idle(); return dpAddress(static_cast<u8>(offset + y_)); }
 u16 SPC700::read16(u16 address) { const u8 lo = read(address); return static_cast<u16>(lo | (static_cast<u16>(read(static_cast<u16>(address + 1u))) << 8)); }
-u16 SPC700::read16Dp(u8 offset) { const u8 lo = read(dpAddress(offset)); const u8 hi = read(dpAddress(static_cast<u8>(offset + 1u))); return static_cast<u16>(lo | (static_cast<u16>(hi) << 8)); }
+u16 SPC700::read16Dp(u8 offset, bool interposeIdle) { const u8 lo = read(dpAddress(offset)); if (interposeIdle) idle(); const u8 hi = read(dpAddress(static_cast<u8>(offset + 1u))); return static_cast<u16>(lo | (static_cast<u16>(hi) << 8)); }
 void SPC700::write16Dp(u8 offset, u16 value) { write(dpAddress(offset), static_cast<u8>(value)); write(dpAddress(static_cast<u8>(offset + 1u)), static_cast<u8>(value >> 8)); }
 void SPC700::push(u8 value) { write(static_cast<u16>(0x0100u | sp_), value); --sp_; }
 u8 SPC700::pull() { ++sp_; return read(static_cast<u16>(0x0100u | sp_)); }
@@ -141,7 +150,8 @@ unsigned SPC700::step() {
     // TCALL n occupies every x1 opcode.
     if ((opcode & 0x0Fu) == 0x01u) {
         const unsigned n = opcode >> 4;
-        push16(pc_);
+        (void)read(pc_); idle();
+        push16(pc_); idle();
         pc_ = read16(static_cast<u16>(0xFFDEu - n * 2u));
         used = 8;
         cycles_ += used;
@@ -167,6 +177,7 @@ unsigned SPC700::step() {
         const u8 value = read(dpAddress(fetch8()));
         const bool set = (value & (1u << bit)) != 0;
         used = 5;
+        idle();
         branch(branchOnClear ? !set : set, used);
         cycles_ += used;
         return used;
@@ -186,16 +197,16 @@ unsigned SPC700::step() {
         switch (low) {
             case 0x04: address = dpAddress(fetch8()); rhs = read(address); used = 3; break;
             case 0x05: address = fetch16(); rhs = read(address); used = 4; break;
-            case 0x06: address = dpAddress(x_); rhs = read(address); used = 3; break;
-            case 0x07: { const u8 dp = fetch8(); address = read16Dp(static_cast<u8>(dp + x_)); rhs = read(address); used = 6; break; }
+            case 0x06: (void)read(pc_); address = dpAddress(x_); rhs = read(address); used = 3; break;
+            case 0x07: { const u8 dp = fetch8(); idle(); address = read16Dp(static_cast<u8>(dp + x_)); rhs = read(address); used = 6; break; }
             case 0x08: rhs = fetch8(); used = 2; break;
             case 0x09: { const u8 source = fetch8(); rhs = read(dpAddress(source)); const u8 destination = fetch8(); address = dpAddress(destination); lhs = read(address); destinationIsA = false; used = 6; break; }
             case 0x14: address = dpXAddress(fetch8()); rhs = read(address); used = 4; break;
-            case 0x15: address = static_cast<u16>(fetch16() + x_); rhs = read(address); used = 5; break;
-            case 0x16: address = static_cast<u16>(fetch16() + y_); rhs = read(address); used = 5; break;
-            case 0x17: { const u8 dp = fetch8(); address = static_cast<u16>(read16Dp(dp) + y_); rhs = read(address); used = 6; break; }
+            case 0x15: address = static_cast<u16>(fetch16() + x_); idle(); rhs = read(address); used = 5; break;
+            case 0x16: address = static_cast<u16>(fetch16() + y_); idle(); rhs = read(address); used = 5; break;
+            case 0x17: { const u8 dp = fetch8(); idle(); address = static_cast<u16>(read16Dp(dp) + y_); rhs = read(address); used = 6; break; }
             case 0x18: { rhs = fetch8(); address = dpAddress(fetch8()); lhs = read(address); destinationIsA = false; used = 5; break; }
-            default: address = dpAddress(x_); lhs = read(address); rhs = read(dpAddress(y_)); destinationIsA = false; used = 5; break;
+            default: (void)read(pc_); address = dpAddress(x_); rhs = read(dpAddress(y_)); lhs = read(address); destinationIsA = false; used = 5; break;
         }
         bool writeResult = false;
         const u8 result = applyAlu(aluGroup, lhs, rhs, writeResult);
@@ -232,7 +243,8 @@ unsigned SPC700::step() {
             const u16 encoded = fetch16();
             const u16 address = encoded & 0x1FFFu;
             const unsigned bit = encoded >> 13;
-            const bool memoryBit = (read(address) & (1u << bit)) != 0;
+            u8 value = read(address);
+            const bool memoryBit = (value & (1u << bit)) != 0;
             if (opcode == 0x0A) setFlag(Carry, flag(Carry) || memoryBit);
             else if (opcode == 0x2A) setFlag(Carry, flag(Carry) || !memoryBit);
             else if (opcode == 0x4A) setFlag(Carry, flag(Carry) && memoryBit);
@@ -240,25 +252,27 @@ unsigned SPC700::step() {
             else if (opcode == 0x8A) setFlag(Carry, flag(Carry) != memoryBit);
             else if (opcode == 0xAA) setFlag(Carry, memoryBit);
             else if (opcode == 0xCA) {
-                u8 value = read(address);
+                idle();
                 if (flag(Carry)) value |= static_cast<u8>(1u << bit);
                 else value &= static_cast<u8>(~(1u << bit));
                 write(address, value);
-            } else write(address, static_cast<u8>(read(address) ^ (1u << bit)));
-            used = (opcode == 0xAA ? 4u : (opcode == 0xCA ? 6u : 5u));
+            } else write(address, static_cast<u8>(value ^ (1u << bit)));
+            used = (opcode == 0xAA || opcode == 0x4A || opcode == 0x6A) ? 4u : (opcode == 0xCA ? 6u : 5u);
             break;
         }
-        case 0x0D: push(psw_); used = 4; break;
+        case 0x0D: (void)read(pc_); push(psw_); used = 4; break;
         case 0x0E: { // TSET1: N/Z reflect A-M, but C and the other flags are preserved.
             const u16 address = fetch16();
             const u8 value = read(address);
             setNZ(static_cast<u8>(a_ - value));
+            (void)read(address);
             write(address, static_cast<u8>(value | a_));
             used = 6; break;
         }
         case 0x0F: { // BRK pushes the pre-BRK PSW, then sets B internally.
+            (void)read(pc_);
             push16(pc_);
-            push(psw_);
+            push(psw_); idle();
             setFlag(InterruptEnable, false);
             setFlag(Break, true);
             pc_ = read16(0xFFDEu);
@@ -279,10 +293,10 @@ unsigned SPC700::step() {
         }
         case 0x1D: x_ = static_cast<u8>(x_ - 1u); setNZ(x_); used = 2; break;
         case 0x1E: compare(x_, read(fetch16())); used = 4; break;
-        case 0x1F: { const u16 base = fetch16(); pc_ = read16(static_cast<u16>(base + x_)); used = 6; break; }
+        case 0x1F: { const u16 base = fetch16(); idle(); pc_ = read16(static_cast<u16>(base + x_)); used = 6; break; }
         case 0x20: setFlag(DirectPage, false); used = 2; break;
-        case 0x2D: push(a_); used = 4; break;
-        case 0x2E: { const u8 value = read(dpAddress(fetch8())); used = 5; branch(a_ != value, used); break; }
+        case 0x2D: (void)read(pc_); push(a_); used = 4; break;
+        case 0x2E: { const u8 value = read(dpAddress(fetch8())); idle(); used = 5; branch(a_ != value, used); break; }
         case 0x2F: branch(true, used); used = 4; break;
         case 0x30: branch(flag(Negative), used); break;
         case 0x3A: {
@@ -299,29 +313,30 @@ unsigned SPC700::step() {
         }
         case 0x3D: x_ = static_cast<u8>(x_ + 1u); setNZ(x_); used = 2; break;
         case 0x3E: compare(x_, read(dpAddress(fetch8()))); used = 3; break;
-        case 0x3F: { const u16 target = fetch16(); push16(pc_); pc_ = target; used = 8; break; }
+        case 0x3F: { const u16 target = fetch16(); idle(); push16(pc_); pc_ = target; used = 8; break; }
         case 0x40: setFlag(DirectPage, true); used = 2; break;
-        case 0x4D: push(x_); used = 4; break;
+        case 0x4D: (void)read(pc_); push(x_); used = 4; break;
         case 0x4E: { // TCLR1 has the same flag behavior as TSET1.
             const u16 address = fetch16();
             const u8 value = read(address);
             setNZ(static_cast<u8>(a_ - value));
+            (void)read(address);
             write(address, static_cast<u8>(value & ~a_));
             used = 6; break;
         }
-        case 0x4F: { const u8 target = fetch8(); push16(pc_); pc_ = static_cast<u16>(0xFF00u | target); used = 6; break; }
+        case 0x4F: { const u8 target = fetch8(); idle(); push16(pc_); pc_ = static_cast<u16>(0xFF00u | target); used = 6; break; }
         case 0x50: branch(!flag(Overflow), used); break;
         case 0x5A: { const u8 dp = fetch8(); const u16 ya = static_cast<u16>((static_cast<u16>(y_) << 8) | a_); const u16 rhs = read16Dp(dp); const u32 result = static_cast<u32>(ya) - rhs; setFlag(Carry, ya >= rhs); setNZ16(static_cast<u16>(result)); used = 4; break; }
         case 0x5D: x_ = a_; setNZ(x_); used = 2; break;
         case 0x5E: compare(y_, read(fetch16())); used = 4; break;
         case 0x5F: pc_ = fetch16(); used = 3; break;
         case 0x60: setFlag(Carry, false); used = 2; break;
-        case 0x6D: push(y_); used = 4; break;
+        case 0x6D: (void)read(pc_); push(y_); used = 4; break;
         case 0x6E: { const u16 address = dpAddress(fetch8()); const u8 value = static_cast<u8>(read(address) - 1u); write(address, value); used = 5; branch(value != 0, used); break; }
-        case 0x6F: pc_ = pull16(); used = 5; break;
+        case 0x6F: (void)read(pc_); idle(); pc_ = pull16(); used = 5; break;
         case 0x70: branch(flag(Overflow), used); break;
         case 0x7A: {
-            const u8 dp = fetch8(); const u16 lhs = static_cast<u16>((static_cast<u16>(y_) << 8) | a_); const u16 rhs = read16Dp(dp);
+            const u8 dp = fetch8(); const u16 lhs = static_cast<u16>((static_cast<u16>(y_) << 8) | a_); const u16 rhs = read16Dp(dp, true);
             const u32 result = static_cast<u32>(lhs) + rhs;
             setFlag(Carry, result > 0xFFFFu); setFlag(HalfCarry, ((lhs & 0x0FFFu) + (rhs & 0x0FFFu)) > 0x0FFFu);
             setFlag(Overflow, ((~(lhs ^ rhs) & (lhs ^ static_cast<u16>(result))) & 0x8000u) != 0);
@@ -329,16 +344,16 @@ unsigned SPC700::step() {
         }
         case 0x7D: a_ = x_; setNZ(a_); used = 2; break;
         case 0x7E: compare(y_, read(dpAddress(fetch8()))); used = 3; break;
-        case 0x7F: psw_ = pull(); pc_ = pull16(); used = 6; break;
+        case 0x7F: (void)read(pc_); idle(); psw_ = pull(); pc_ = pull16(); used = 6; break;
         case 0x80: setFlag(Carry, true); used = 2; break;
         case 0x8B: { const u16 address = dpAddress(fetch8()); const u8 value = static_cast<u8>(read(address) - 1u); write(address, value); setNZ(value); used = 4; break; }
         case 0x8C: { const u16 address = fetch16(); const u8 value = static_cast<u8>(read(address) - 1u); write(address, value); setNZ(value); used = 5; break; }
         case 0x8D: y_ = fetch8(); setNZ(y_); used = 2; break;
-        case 0x8E: psw_ = pull(); used = 4; break;
+        case 0x8E: (void)read(pc_); idle(); psw_ = pull(); used = 4; break;
         case 0x8F: { const u8 immediate = fetch8(); const u16 address = dpAddress(fetch8()); movWrite(address, immediate); used = 5; break; }
         case 0x90: branch(!flag(Carry), used); break;
         case 0x9A: {
-            const u8 dp = fetch8(); const u16 lhs = static_cast<u16>((static_cast<u16>(y_) << 8) | a_); const u16 rhs = read16Dp(dp);
+            const u8 dp = fetch8(); const u16 lhs = static_cast<u16>((static_cast<u16>(y_) << 8) | a_); const u16 rhs = read16Dp(dp, true);
             const s32 signedResult = static_cast<s32>(lhs) - rhs; const u16 result = static_cast<u16>(signedResult);
             setFlag(Carry, signedResult >= 0); setFlag(HalfCarry, static_cast<int>(lhs & 0x0FFFu) - static_cast<int>(rhs & 0x0FFFu) >= 0);
             setFlag(Overflow, (((lhs ^ rhs) & (lhs ^ result)) & 0x8000u) != 0);
@@ -370,10 +385,10 @@ unsigned SPC700::step() {
         case 0xAB: { const u16 address = dpAddress(fetch8()); const u8 value = static_cast<u8>(read(address) + 1u); write(address, value); setNZ(value); used = 4; break; }
         case 0xAC: { const u16 address = fetch16(); const u8 value = static_cast<u8>(read(address) + 1u); write(address, value); setNZ(value); used = 5; break; }
         case 0xAD: compare(y_, fetch8()); used = 2; break;
-        case 0xAE: a_ = pull(); used = 4; break;
-        case 0xAF: movWrite(dpAddress(x_), a_); ++x_; used = 4; break;
+        case 0xAE: (void)read(pc_); idle(); a_ = pull(); used = 4; break;
+        case 0xAF: (void)read(pc_); idle(); write(dpAddress(x_), a_); ++x_; used = 4; break;
         case 0xB0: branch(flag(Carry), used); break;
-        case 0xBA: { const u16 value = read16Dp(fetch8()); a_ = static_cast<u8>(value); y_ = static_cast<u8>(value >> 8); setNZ16(value); used = 5; break; }
+        case 0xBA: { const u16 value = read16Dp(fetch8(), true); a_ = static_cast<u8>(value); y_ = static_cast<u8>(value >> 8); setNZ16(value); used = 5; break; }
         case 0xBB: { const u16 address = dpXAddress(fetch8()); const u8 value = static_cast<u8>(read(address) + 1u); write(address, value); setNZ(value); used = 5; break; }
         case 0xBC: a_ = static_cast<u8>(a_ + 1u); setNZ(a_); used = 2; break;
         case 0xBD: sp_ = x_; used = 2; break;
@@ -382,31 +397,31 @@ unsigned SPC700::step() {
             if (!flag(HalfCarry) || (a_ & 0x0Fu) > 9u) a_ = static_cast<u8>(a_ - 6u);
             setNZ(a_); used = 3; break;
         }
-        case 0xBF: a_ = read(dpAddress(x_)); ++x_; setNZ(a_); used = 4; break;
+        case 0xBF: (void)read(pc_); a_ = read(dpAddress(x_)); ++x_; setNZ(a_); used = 4; break;
         case 0xC0: setFlag(InterruptEnable, false); used = 3; break;
         case 0xC4: movWrite(dpAddress(fetch8()), a_); used = 4; break;
         case 0xC5: movWrite(fetch16(), a_); used = 5; break;
-        case 0xC6: movWrite(dpAddress(x_), a_); used = 4; break;
-        case 0xC7: { const u8 dp = fetch8(); movWrite(read16Dp(static_cast<u8>(dp + x_)), a_); used = 7; break; }
+        case 0xC6: (void)read(pc_); movWrite(dpAddress(x_), a_); used = 4; break;
+        case 0xC7: { const u8 dp = fetch8(); idle(); movWrite(read16Dp(static_cast<u8>(dp + x_)), a_); used = 7; break; }
         case 0xC8: compare(x_, fetch8()); used = 2; break;
         case 0xC9: movWrite(fetch16(), x_); used = 5; break;
         case 0xCB: movWrite(dpAddress(fetch8()), y_); used = 4; break;
         case 0xCC: movWrite(fetch16(), y_); used = 5; break;
         case 0xCD: x_ = fetch8(); setNZ(x_); used = 2; break;
-        case 0xCE: x_ = pull(); used = 4; break;
+        case 0xCE: (void)read(pc_); idle(); x_ = pull(); used = 4; break;
         case 0xCF: { const u16 product = static_cast<u16>(a_ * y_); a_ = static_cast<u8>(product); y_ = static_cast<u8>(product >> 8); setNZ(y_); used = 9; break; }
         case 0xD0: branch(!flag(Zero), used); break;
         case 0xD4: movWrite(dpXAddress(fetch8()), a_); used = 5; break;
-        case 0xD5: movWrite(static_cast<u16>(fetch16() + x_), a_); used = 6; break;
-        case 0xD6: movWrite(static_cast<u16>(fetch16() + y_), a_); used = 6; break;
-        case 0xD7: { const u8 dp = fetch8(); movWrite(static_cast<u16>(read16Dp(dp) + y_), a_); used = 7; break; }
+        case 0xD5: { const u16 address = static_cast<u16>(fetch16() + x_); idle(); movWrite(address, a_); used = 6; break; }
+        case 0xD6: { const u16 address = static_cast<u16>(fetch16() + y_); idle(); movWrite(address, a_); used = 6; break; }
+        case 0xD7: { const u8 dp = fetch8(); const u16 address = static_cast<u16>(read16Dp(dp) + y_); idle(); movWrite(address, a_); used = 7; break; }
         case 0xD8: movWrite(dpAddress(fetch8()), x_); used = 4; break;
         case 0xD9: movWrite(dpYAddress(fetch8()), x_); used = 5; break;
         case 0xDA: { const u8 dp = fetch8(); (void)read(dpAddress(dp)); write16Dp(dp, static_cast<u16>((static_cast<u16>(y_) << 8) | a_)); used = 5; break; }
         case 0xDB: movWrite(dpXAddress(fetch8()), y_); used = 5; break;
         case 0xDC: y_ = static_cast<u8>(y_ - 1u); setNZ(y_); used = 2; break;
         case 0xDD: a_ = y_; setNZ(a_); used = 2; break;
-        case 0xDE: { const u8 value = read(dpXAddress(fetch8())); used = 6; branch(a_ != value, used); break; }
+        case 0xDE: { const u8 value = read(dpXAddress(fetch8())); idle(); used = 6; branch(a_ != value, used); break; }
         case 0xDF: {
             if (flag(Carry) || a_ > 0x99u) { a_ = static_cast<u8>(a_ + 0x60u); setFlag(Carry, true); }
             if (flag(HalfCarry) || (a_ & 0x0Fu) > 9u) a_ = static_cast<u8>(a_ + 6u);
@@ -415,27 +430,27 @@ unsigned SPC700::step() {
         case 0xE0: setFlag(Overflow, false); setFlag(HalfCarry, false); used = 2; break;
         case 0xE4: a_ = read(dpAddress(fetch8())); setNZ(a_); used = 3; break;
         case 0xE5: a_ = read(fetch16()); setNZ(a_); used = 4; break;
-        case 0xE6: a_ = read(dpAddress(x_)); setNZ(a_); used = 3; break;
-        case 0xE7: { const u8 dp = fetch8(); a_ = read(read16Dp(static_cast<u8>(dp + x_))); setNZ(a_); used = 6; break; }
+        case 0xE6: (void)read(pc_); a_ = read(dpAddress(x_)); setNZ(a_); used = 3; break;
+        case 0xE7: { const u8 dp = fetch8(); idle(); a_ = read(read16Dp(static_cast<u8>(dp + x_))); setNZ(a_); used = 6; break; }
         case 0xE8: a_ = fetch8(); setNZ(a_); used = 2; break;
         case 0xE9: x_ = read(fetch16()); setNZ(x_); used = 4; break;
         case 0xEB: y_ = read(dpAddress(fetch8())); setNZ(y_); used = 3; break;
         case 0xEC: y_ = read(fetch16()); setNZ(y_); used = 4; break;
         case 0xED: setFlag(Carry, !flag(Carry)); used = 3; break;
-        case 0xEE: y_ = pull(); used = 4; break;
+        case 0xEE: (void)read(pc_); idle(); y_ = pull(); used = 4; break;
         case 0xEF: stopped_ = true; used = 3; break;
         case 0xF0: branch(flag(Zero), used); break;
         case 0xF4: a_ = read(dpXAddress(fetch8())); setNZ(a_); used = 4; break;
-        case 0xF5: a_ = read(static_cast<u16>(fetch16() + x_)); setNZ(a_); used = 5; break;
-        case 0xF6: a_ = read(static_cast<u16>(fetch16() + y_)); setNZ(a_); used = 5; break;
-        case 0xF7: { const u8 dp = fetch8(); a_ = read(static_cast<u16>(read16Dp(dp) + y_)); setNZ(a_); used = 6; break; }
+        case 0xF5: { const u16 address = static_cast<u16>(fetch16() + x_); idle(); a_ = read(address); setNZ(a_); used = 5; break; }
+        case 0xF6: { const u16 address = static_cast<u16>(fetch16() + y_); idle(); a_ = read(address); setNZ(a_); used = 5; break; }
+        case 0xF7: { const u8 dp = fetch8(); idle(); const u16 address = static_cast<u16>(read16Dp(dp) + y_); a_ = read(address); setNZ(a_); used = 6; break; }
         case 0xF8: x_ = read(dpAddress(fetch8())); setNZ(x_); used = 3; break;
         case 0xF9: x_ = read(dpYAddress(fetch8())); setNZ(x_); used = 4; break;
         case 0xFA: { const u8 source = fetch8(); const u8 value = read(dpAddress(source)); const u8 destination = fetch8(); write(dpAddress(destination), value); used = 5; break; }
         case 0xFB: y_ = read(dpXAddress(fetch8())); setNZ(y_); used = 4; break;
         case 0xFC: y_ = static_cast<u8>(y_ + 1u); setNZ(y_); used = 2; break;
         case 0xFD: y_ = a_; setNZ(y_); used = 2; break;
-        case 0xFE: y_ = static_cast<u8>(y_ - 1u); /* DBNZ Y does not modify PSW.N/Z. */ used = 4; branch(y_ != 0, used); break;
+        case 0xFE: (void)read(pc_); idle(); y_ = static_cast<u8>(y_ - 1u); /* DBNZ Y does not modify PSW.N/Z. */ used = 4; branch(y_ != 0, used); break;
         case 0xFF: stopped_ = true; used = 3; break;
         default:
             // All legal opcode values are handled by either a family above or

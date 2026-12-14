@@ -15,11 +15,11 @@ CipherSNES is a C++17 SNES/Super Famicom emulator built around a reusable emulat
 | `src/frontend_x11.cpp` | Optional legacy Linux X11/XWayland frontend |
 | `src/frontend_native_picker.cpp` | Linux native file-picker helper |
 | `src/frontend/` | Optional Linux GTK3/SDL2 frontend |
-| `tests/portable_smoke.cpp` | Generated ROM/ZIP integration regression |
+| `tests/` | 22 ROM-free regression targets and desktop event smoke |
 | `CMakeLists.txt` | Native Linux build configuration |
 | `Makefile` and `CipherSNES.cbp` | Existing Linux GNU Make and Code::Blocks workflows |
 | `packaging/` | Platform application packaging and metadata |
-| `.github/workflows/` | Linux source build |
+| `.github/workflows/` | Linux CI and manual v0.3.2 prerelease workflow |
 | `assets/` | Application branding and icons |
 
 The frontends must remain independent of emulator hardware behavior. They provide presentation, input, host audio and UI services to the shared core.
@@ -60,13 +60,13 @@ The Makefile defaults to optimized GCC compilation (`-O3 -flto=auto`). Reduce pa
 
 ## Public regression test
 
-The repository contains twelve CTest regressions; `tests/portable_smoke.cpp` generates an original minimal SNES cartridge program, loads raw and ZIP-archived forms, executes a short frame sequence and verifies deterministic output.
+The repository contains twenty-two CTest regressions; `tests/portable_smoke.cpp` generates an original minimal SNES cartridge program, loads raw and ZIP-archived forms, executes a short frame sequence and verifies deterministic output.
 
 ~~~bash
 ctest --test-dir build-cmake --output-on-failure
 ~~~
 
-The generated ROM/ZIP test covers a narrow loading/execution/video integration path. The suite also covers desktop features, loader/timing and PPU open bus, CX4 execution, controller autoread, uPD96050, PowerFest, ST010, XBAND, PPU state brightness SPC bus ordering, and bounded frontend rewind compression, framebuffer and stereo replay. It **does not** prove CPU instruction accuracy, exact PPU rendering, DMA/HDMA behavior, SPC700/DSP fidelity or commercial game compatibility.
+The generated ROM/ZIP test covers a narrow loading/execution/video integration path. The suite also covers desktop features, loader/timing and PPU open bus, CX4 execution, controller autoread, uPD96050, PowerFest, ST010, XBAND, PPU state brightness, SPC bus ordering/access/control timing, DSP echo/envelope/latch/state, SA-1 host open bus, CPU memory phases and IRQ mask/entry, HDMA descriptor/read-write phases, and bounded frontend rewind compression, framebuffer and stereo replay. It **does not** prove CPU instruction accuracy, exact PPU rendering, DMA/HDMA behavior, SPC700/DSP fidelity or commercial game compatibility.
 
 See the [current diagnostic results](ACCURACY_CURRENT.md) and [current game compatibility](COMPATIBILITY_CURRENT.md). The [frozen accuracy](ACCURACY_STATUS.md) and [frozen compatibility](COMPATIBILITY_STATUS.md) baselines are historical comparators. Historical CP70 results are not current results.
 
@@ -80,7 +80,7 @@ Native installation uses CMake and the Linux desktop assets in `packaging/`. Tes
 
 - Make focused changes and explain the expected behavior, implementation and testing evidence.
 - Keep ROMs, firmware, proprietary test files, generated binaries, private saves and temporary diagnostics out of the repository.
-- The synthetic regressions are **original generated tests** and belongs in source control. External diagnostic ROM sets may be used separately when properly authorized.
+- The synthetic regressions are **original generated tests** and belong in source control. External diagnostic ROM sets may be used separately when properly authorized.
 - Update the changelog and user-facing documentation when features, platform support or externally visible behavior change.
 - For a release, validate Ubuntu builds, package integrity, architecture, runtime dependencies and SHA-256 manifests.
 - Do not report a source build as an emulator-accuracy pass.

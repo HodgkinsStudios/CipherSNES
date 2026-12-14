@@ -22,7 +22,7 @@ bool nmiEdgeWithinFour(const PPU* ppu, const Bus* bus) {
 
 Scheduler::Scheduler()
     : cpu_(0), ppu_(0), apu_(0), dma_(0), bus_(0), masterCycles_(0), framesRun_(0),
-      ppuRemainder_(0), apuRemainder_(0), processingEvents_(false), irqPolledOnWrite_(false), nmiBusPollSample_(false), cpuDmaWriteDuringInstruction_(false), postDmaInterruptInhibit_(false), postDmaReleaseMasterCycle_(0) {}
+      ppuRemainder_(0), apuRemainder_(0), processingEvents_(false), irqPolledOnWrite_(false), nmiBusPollSample_(false), irqBusPollSample_(false), cpuDmaWriteDuringInstruction_(false), postDmaInterruptInhibit_(false), postDmaReleaseMasterCycle_(0) {}
 
 void Scheduler::connect(CPU65816* cpu, PPU* ppu, APU* apu, DMA* dma, Bus* bus) {
     cpu_ = cpu;
@@ -41,6 +41,7 @@ void Scheduler::reset() {
     processingEvents_ = false;
     irqPolledOnWrite_ = false;
     nmiBusPollSample_ = false;
+    irqBusPollSample_ = false;
     cpuDmaWriteDuringInstruction_ = false;
     postDmaInterruptInhibit_ = false;
     postDmaReleaseMasterCycle_ = 0;
@@ -127,6 +128,7 @@ void Scheduler::advanceBusAccess(unsigned masterClocks) {
     // Preserve the full bus quantum for APU scheduling and use the S-CPU
     // NMI sampling phase only for the interrupt decision.
     const bool nmiAtPoll = previousNmi || nmiEdgeWithinFour(ppu_, bus_);
+    irqBusPollSample_ = bus_ && bus_->irqPending();
     advanceHardware(masterClocks);
     if (cpu_) nmiBusPollSample_ = nmiAtPoll;
     processHardwareEvents();
@@ -199,6 +201,7 @@ bool Scheduler::stepInstruction() {
     irqPolledOnWrite_ = false;
     cpuDmaWriteDuringInstruction_ = false;
     nmiBusPollSample_ = cpu_->nmiPending();
+    irqBusPollSample_ = bus_ && bus_->irqPending();
     cpu_->setInstructionNmiPollEnabled(true);
     // The S-CPU H/V IRQ circuit is polled one instruction cycle early.
     // Cartridge coprocessor IRQs remain on the legacy boundary path until
@@ -208,6 +211,19 @@ bool Scheduler::stepInstruction() {
     const bool irqMaskedBeforeInstruction = (cpu_->p() & CPU65816::IrqDisable) != 0u;
     const u64 instructionsBefore = cpu_->instructions();
     const unsigned cpuCycles = cpu_->step();
+    // CLI/SEI/REP/SEP/PLP commit P after the final-cycle interrupt poll.
+    // RTI restores P earlier and therefore uses the restored mask.
+    const bool executedOpcode = cpu_->instructions() != instructionsBefore;
+    // Hardware entry may push P into $4200 when native S points into
+    // MMIO. The write still changes NMITIMEN, but is not the final cycle
+    // of IRQ/NMI entry. Do not carry its pre-write unmasked IRQ poll
+    // through the vector fetch, which occurs after entry has set I.
+    if (!executedOpcode) irqPolledOnWrite_ = false;
+    const u8 opcode = cpu_->lastExecutedOpcode();
+    const bool delayedMask = executedOpcode && (opcode == 0x58u || opcode == 0x78u ||
+        opcode == 0xC2u || opcode == 0xE2u || opcode == 0x28u);
+    const bool irqPollMasked = delayedMask ? irqMaskedBeforeInstruction :
+        (cpu_->p() & CPU65816::IrqDisable) != 0u;
     // Bus slots have already advanced hardware using their actual 6/8/12
     // master-clock speed. Add only the truly internal 65C816 cycles. The
     // previous max(cycles*6, bus clocks) formula lost internal cycles as soon
@@ -228,7 +244,7 @@ bool Scheduler::stepInstruction() {
             advanceHardware(4u);
             processHardwareEvents();
             cpu_->latchInstructionNmiPoll(nmiAtPoll);
-            if (!irqPolledOnWrite_) cpu_->latchInstructionIrqPoll(bus_ && bus_->irqPending());
+            if (!irqPolledOnWrite_) cpu_->latchInstructionIrqPoll(bus_ && bus_->irqPending(), irqPollMasked);
             advanceHardware(2u);
         } else {
             cpu_->latchInstructionIrqPoll(false);
@@ -241,16 +257,8 @@ bool Scheduler::stepInstruction() {
         if (bus_) bus_->advanceMathCpuCycles(idleCycles);
     } else {
         cpu_->latchInstructionNmiPoll(nmiBusPollSample_);
-        if (!irqPolledOnWrite_) cpu_->latchInstructionIrqPoll(bus_ && bus_->irqPending());
+        if (!irqPolledOnWrite_) cpu_->latchInstructionIrqPoll(irqBusPollSample_, irqPollMasked);
     }
-    // CLI updates the I mask in the instruction's *final* CPU cycle.  The
-    // IRQ poll was performed before that edge, so it observes the old mask:
-    // if interrupts were disabled on entry, CLI cannot immediately admit an
-    // IRQ before the next opcode runs. This is independent of DMA timing.
-    if (irqMaskedBeforeInstruction && cpu_->instructions() != instructionsBefore &&
-        cpu_->lastExecutedOpcode() == 0x58u)
-        cpu_->latchInstructionIrqPoll(false);
-
     // CP48: $420B freezes the S-CPU until DMA releases the bus.
     // Interrupts asserted while the bus is seized are not sampled as if each
     // DMA byte were a CPU instruction's final bus read. Keep the pre-DMA

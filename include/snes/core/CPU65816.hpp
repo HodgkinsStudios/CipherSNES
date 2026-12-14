@@ -36,6 +36,7 @@ public:
     // The independently driven live line still wakes WAI.
     void setInstructionIrqPollEnabled(bool enabled);
     void latchInstructionIrqPoll(bool asserted);
+    void latchInstructionIrqPoll(bool asserted, bool interruptMasked);
     bool latchedInstructionIrqPending() const;
     void setInstructionNmiPollEnabled(bool enabled);
     void latchInstructionNmiPoll(bool asserted);
@@ -93,6 +94,7 @@ private:
     u16 readM(u32 address);
     u16 readMLong(u32 address);
     void writeM(u32 address, u16 value);
+    void writeModifiedM(u32 address, u16 value);
     void writeMLong(u32 address, u16 value);
     u16 readIndex(u32 address);
 

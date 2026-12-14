@@ -310,13 +310,6 @@ u8 Bus::read(u32 address) {
         value = readCpuRegister(offset);
     } else if (isSystemBank(bank) && offset >= 0x4300u && offset <= 0x437Fu && dma_) {
         value = dma_->readRegister(static_cast<u16>(offset - 0x4300u));
-    } else if (cartridge_ && cartridge_->loaded() &&
-               isSystemBank(bank) && offset == 0x230Eu &&
-               cartridge_->enhancement() == Cartridge::EnhancementSA1) {
-        // The SA-1's documented VERSION CODE port is not physically driven
-        // on measured retail devices. The S-CPU sees its pre-existing MDR
-        // (open bus), not a hard-coded chip revision or default register 0.
-        value = openBus_;
     } else if (cartridge_ && cartridge_->loaded()) {
         value = cartridge_->read(address, openBus_);
         if(cartridge_->enhancement()==Cartridge::EnhancementXBand) {

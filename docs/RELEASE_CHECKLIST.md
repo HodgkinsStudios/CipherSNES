@@ -1,9 +1,8 @@
-# Native Ubuntu v0.3.1 release-candidate checklist
+# Native Ubuntu v0.3.2 release-candidate checklist
 
-- Verify CP035 parent and CP036 source archive, current 986-entry game and 219-entry diagnostic ledgers, branding and version 0.3.1. Keep frozen reports unchanged.
-- Build primary SDL2 and optional X11/GTK3 launchers and static/shared core on Ubuntu 24.04.
-- Run all twelve ROM-free CTest regressions and SDL event smoke in Xvfb with dummy audio.
-- Stage native installation, generate the Ubuntu amd64 `.deb`, clean source archive and SHA-256 manifest. Verify package metadata, license notices and checksums.
-- Publish only after explicit user authorization and successful validation. The v0.3.1 workflow runs for the explicit maintainer-authorized release commit `Release CipherSNES v0.3.1 (CP037)` on main when its workflow file changes. Manual dispatch remains available with `publish` defaulting to false; select true only to authorize publication. It never replaces an existing tag or release. The prepared choice is a prerelease because unresolved hardware and testing remain.
-- Clean release tree must exclude raw checkpoint captures/logs, internal handoff files, ROMs, firmware, private saves and build products. Keep complete private evidence in Drive checkpoints, and current/frozen ledgers in public source.
-- Real Ubuntu desktop/audio/gamepad validation and full post-fix game/diagnostic sweeps remain outstanding. Current verdicts are targeted retests plus carry-forward evidence.
+- Verify CP046 parent, clean CP047 source, exact 986-entry game and 219-entry diagnostic ledgers, branding and version 0.3.2; retain frozen historical reports.
+- Run the 22 ROM-free CTests, desktop Xvfb smoke, native installation/package staging and source audit. See [CP047 summary](CP047_SUMMARY.md) for actual local coverage.
+- On Ubuntu 24.04 CI, build primary SDL2 and optional X11/GTK3 frontends and static/shared core, run CTests and desktop smoke, validate package metadata, source archive and SHA-256 manifest.
+- Main-only workflow: manual dispatch with `publish` defaulting to false, or the explicitly authorized CP047 release commit changing the release workflow with the exact message `Release CipherSNES v0.3.2 (CP047)`. Ordinary pushes cannot publish. Explicit user authorization is required before any GitHub modification or publication. The workflow refuses to replace existing tags/releases. Prerelease remains the conservative distribution choice because unresolved hardware and verification remain.
+- Publish only the clean release export, never the private checkpoint. Exclude ROMs, firmware, private saves, raw captures, internal handoffs and build products. Keep current/frozen ledgers and historical summaries public; full historical evidence private.
+- Physical Ubuntu desktop/audio/controller testing, optional local GTK build (if dependencies unavailable), and full ROM sweeps remain separate gates.

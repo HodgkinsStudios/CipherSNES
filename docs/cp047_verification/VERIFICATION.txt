@@ -1,0 +1,6 @@
+CP047 — CipherSNES v0.3.2 release preparation, 2026-12-13 EST
+Parent CP046 full source: 10,677,781 bytes; SHA-256 74bea6581b311014dcc193226b6d40ea9898c92ba8a5061ef6d1df5bd6b83275; archive integrity and clean extraction PASS.
+Fresh clean public export build: Debian 13 x86-64 local Linux environment, CMake Release, SDL2 desktop, X11, native picker, static/shared core. GTK3/SDL2 development packages unavailable; optional GTK not built. Actual Ubuntu 24.04 CI not executed.
+CTest: 22/22 PASS. Isolated Xvfb desktop smoke PASS; synthetic ROM loaded, bindings saved, state save/load, screenshot, stereo AVI 32000 Hz at 256x224, TAS record and replay 47 input frames.
+Native staging: dpkg-deb Version 0.3.2, Architecture amd64, executable, desktop entry, icon, AppStream metadata and license files present. Local package is a staging check, not a verified Ubuntu binary. No compiled package included in source.
+Source audit: allowlisted clean tree, local link validation, branding, exact 219 diagnostic rows and 986 commercial rows, unresolved commercial queues, version and manual publication gate. No changes to ROM statuses or hardware source, API, test fixtures, artwork, frozen historical reports or ledger bytes. No new ROM, firmware, private save, capture or build product distributed. No GitHub operation performed.

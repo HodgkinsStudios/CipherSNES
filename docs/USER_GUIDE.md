@@ -1,4 +1,4 @@
-# CipherSNES — User guide (v0.3.1 candidate)
+# CipherSNES — User guide (v0.3.2 candidate)
 
 [Back to README](../README.md) · [Install/build](PLATFORMS.md) · [Frontend design](UI_UPGRADE_CP036.md)
 

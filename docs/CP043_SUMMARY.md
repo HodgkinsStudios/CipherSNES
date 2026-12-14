@@ -1,0 +1,15 @@
+# CP043 — Hardware interrupt entry and RTI phases
+
+Parent strictly CP042 private source: 10,051,254 bytes, SHA-256 `e459d5d6ffc055f9eca57e90a68127f235d7864bb2cd21cd8317f86b89cb8033`. All three manifest entries and ZIP integrity verified before clean extraction. Native Linux Release build with X11; optional GTK not built. Baseline 21/21, final 22/22 CTests. No GitHub operation, version change, frontend/API or save-layout change.
+
+## Implementation
+
+Hardware IRQ/NMI entry now reads the discarded opcode at the current PC (without incrementing it), then clocks the internal cycle before the stack pushes and vector fetch, rather than charging both cycles after vector fetch. BRK/COP software interrupt entry unchanged. RTI performs two internal cycles before its pulls. New `cpu-interrupt-entry` test checks native/emulation IRQ/NMI bus traces, stack bytes, vector and cycle totals, and RTI restored PC/status/S; fails CP042 and passes CP043. Reference behavior: ares WDC65816 instruction.cpp; see verification references. No game-specific behavior or ROM patch.
+
+## Diagnostic evidence
+
+38 exact raw hashes and sizes verified: all 26 known failed entries, 11 prior PASS entries and one UNVERIFIED. 16 paired probes, including six failed images, nine PASS controls and one UNVERIFIED, completed 60–5000 frames. All 16 pairs reproduced identical terminal framebuffer SHA-256 and CPU endpoint; this alone does not establish identical execution. #006 embedded IRQ table mismatches 1619 -> 1617 / 4096, #007 embedded NMI table 1382 -> 533 / 4096 (61.4% reduction). Both remain FAIL. #015 IRQB parent fails first test (H=06,V=0 instead of H=07,V=1); final satisfies stages 1–3, stage 4 expected first H=0x10, observed 0x0C; stage 5 not reached, terminal red FAIL. Exact original supplied disassembly defines checks. #168 SRAM 11/320 mismatches vs supplied UFO unchanged; #011 HDMA and #147 multiplication timing unchanged. #016 blue stopped in both, still UNVERIFIED without exact oracle. No new verdicts. #087 DSP not run. All nine PASS controls match parent terminal hash and CPU endpoint, including #004/#131 IRQ demos and #89 full 5000-frame SMP. Not a full sweep. See text logs and `oracle_comparisons.txt`; no new captures or private saves archived.
+
+Initial desktop smoke attempt failed theme-selection wait while other probes were finishing; isolated final rerun passed (stereo AVI, save/load, preferences, TAS replay of 50 frames). Not physical testing. Commercial verdicts not retested. No new firmware, ROM, build, save or capture included; retain all frozen historical evidence. Independent reference executable, full commercial and diagnostic sweep, calibrated performance, GTK and physical audio/controller tests remain outstanding.
+
+Diagnostics 128 PASS / 26 FAIL / 65 UNVERIFIED (219; 58.45%); games 965 PASS / 3 FAIL / 18 UNVERIFIED (986; 97.87%). Next priority IRQB stage 4 (stack at $4203, MMIO writes, discarded fetch/interrupt polling phase) and remaining NMI comparison; investigate actual bus trace vs documented hardware, not arbitrary shifts. Continue HDMA, math, DSP and remaining 19 unique failed hashes. Full approved hardware scope retained.

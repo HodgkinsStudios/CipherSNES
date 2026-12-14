@@ -163,7 +163,33 @@ static void testDspBoardWindows(){
     chip.configure(snes::EnhancementChip::DSP,0x20,5,"DUNGEON MASTER",0x80000,32768);
     require(responds(0x208000)&&responds(0xa0c000)&&responds(0x006000),"DSP2 legacy mapping preserved");
 }
+// HDMA reads all data before any line-counter table access. A discarded
+// descriptor read still drives MDR, and $80 decrements to $7f (no repeat).
+struct HdmaRecordingBus : snes::Bus {
+ std::vector<unsigned> trace,phase;
+ unsigned elapsed=0;bool recordPhase=false;
+ void timestamp(){if(recordPhase){elapsed+=consumeAccessMasterCycles();phase.push_back(elapsed);}}
+ snes::u8 read(snes::u32 a) override {timestamp();trace.push_back(a);return Bus::read(a);}
+ void write(snes::u32 a,snes::u8 v) override {timestamp();trace.push_back(a|0x1000000);Bus::write(a,v);}
+};
+static void testHdmaAdvance(){
+ using namespace snes;Memory m;DMA d;HdmaRecordingBus b;b.connect(&m,nullptr,nullptr,nullptr,&d,nullptr,nullptr);
+ auto setup=[&](unsigned c,u16 a){unsigned reg=c*16;d.writeRegister(reg,0);d.writeRegister(reg+1,0xff);d.writeRegister(reg+2,a&255);d.writeRegister(reg+3,a>>8);d.writeRegister(reg+4,0x7e);};
+ setup(0,0x100);setup(1,0x200);
+ m.writeWRAM(0x100,0x80);m.writeWRAM(0x101,0x11);m.writeWRAM(0x102,0x5a);
+ m.writeWRAM(0x200,0x83);m.writeWRAM(0x201,0x22);m.writeWRAM(0x202,0x33);m.writeWRAM(0x203,0xa5);
+ d.setHdmaEnable(3);b.beginDmaBusOwnership();d.initializeHdma();b.endDmaBusOwnership();
+ b.trace.clear();b.beginCpuInstruction();b.recordPhase=true;d.runHdmaScanline();
+ require(b.trace==std::vector<unsigned>{0x7e0101,0x10021ff,0x7e0201,0x10021ff,0x7e0102,0x7e0202},"HDMA data pass before all descriptor reads");
+ require(d.readRegister(0x0a)==0x7f&&d.readRegister(0x1a)==0x82,"HDMA full eight-bit line-counter decrement");
+ require(d.readRegister(8)==2&&d.readRegister(0x18)==2&&b.openBus()==0x33,"discarded HDMA descriptor read drives MDR without advancing table");
+ require(b.phase==std::vector<unsigned>{22,26,30,34,38,46},"HDMA samples read midway through eight-clock slot and writes at end");
+ require(b.elapsed+b.consumeAccessMasterCycles()==50,"HDMA data/descriptor slot totals unchanged");b.recordPhase=false;
+ b.trace.clear();d.runHdmaScanline();
+ require(b.trace==std::vector<unsigned>{0x7e0202,0x10021ff,0x7e0102,0x7e0203},"HDMA $80 must not repeat after first line");
+ require(d.readRegister(0x0a)==0x7e&&d.readRegister(8)==2&&b.openBus()==0xa5,"HDMA non-repeat still samples descriptor address");
+}
 int main(){try{
     const auto dir=fs::temp_directory_path()/("ciphersnes_cp011_"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));fs::create_directories(dir);
-    struct Cleanup{fs::path dir;~Cleanup(){std::error_code ec;fs::remove_all(dir,ec);}}cleanup{dir};testCpu();testWaiWake();testLoader(dir);testCpuRegisterOpenBus(dir);testDspBoardWindows();std::cout<<"CPU operand-phase and cartridge detection fixtures passed\n";return 0;
+    struct Cleanup{fs::path dir;~Cleanup(){std::error_code ec;fs::remove_all(dir,ec);}}cleanup{dir};testCpu();testWaiWake();testLoader(dir);testCpuRegisterOpenBus(dir);testDspBoardWindows();testHdmaAdvance();std::cout<<"CPU operand-phase and cartridge detection fixtures passed\n";return 0;
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

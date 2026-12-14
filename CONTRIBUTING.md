@@ -7,7 +7,7 @@ Thank you for your interest in improving CipherSNES. We welcome bug reports, doc
 1. Review the [README](README.md), [developer guide](docs/DEVELOPER_GUIDE.md) and [platform build instructions](docs/PLATFORMS.md).
 2. Create a descriptive branch from the current source.
 3. Build the affected frontend and shared emulator core.
-4. Run all eleven ROM-free CTest regressions from a configured CMake build:
+4. Run all twenty-two ROM-free CTest regressions from a configured CMake build:
 
    ~~~bash
    ctest --test-dir build-cmake --output-on-failure

@@ -60,6 +60,7 @@ private:
     bool processingEvents_;
     bool irqPolledOnWrite_;
     bool nmiBusPollSample_;
+    bool irqBusPollSample_;
     bool cpuDmaWriteDuringInstruction_;
     bool postDmaInterruptInhibit_;
     u64 postDmaReleaseMasterCycle_;

@@ -543,6 +543,12 @@ u8 Cartridge::read(u32 address, u8 openBus) const {
         if (offset<0x8000 || (address>>16)==0x7e || (address>>16)==0x7f) return 0xff;
         return rom_[mirrorRomAddress((std::size_t(bank)<<15)|(offset&0x7fff))];
     }
+    // Retail SA-1 register readback is asymmetric: the S-CPU can read
+    // SFR ($2300); the remaining $2200-$23ff window is undriven on its
+    // bus. The embedded SA-1 CPU uses its separate register access path.
+    if (enhancement_ == EnhancementSA1 && ((address >> 16) & 0x7fu) < 0x40u &&
+        (address & 0xffffu) >= 0x2200u && (address & 0xffffu) <= 0x23ffu &&
+        (address & 0xffffu) != 0x2300u) return openBus;
     u8 chipValue = 0xFFu;
     if (enhancementChip_.read(address, rom_, const_cast<std::vector<u8>&>(sram_), chipValue))
         return chipValue;

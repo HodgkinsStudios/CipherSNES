@@ -14,7 +14,8 @@ enum OpcodeTimingFlag {
     TimingIndexedWrite     = 1u << 4,
     TimingBranch           = 1u << 5,
     TimingNativeInterrupt  = 1u << 6,
-    TimingNativeRti        = 1u << 7
+    TimingNativeRti        = 1u << 7,
+    TimingReadModifyWrite  = 1u << 8
 };
 
 struct OpcodeTiming {
@@ -150,6 +151,17 @@ inline OpcodeTiming opcodeTiming(u8 opcode) {
         case 0x10: case 0x30: case 0x50: case 0x70: case 0x80:
         case 0x90: case 0xB0: case 0xD0: case 0xF0:
             flags |= TimingBranch; break;
+        default: break;
+    }
+    switch (opcode) {
+        case 0x04: case 0x0C: case 0x14: case 0x1C:
+        case 0x06: case 0x0E: case 0x16: case 0x1E:
+        case 0x26: case 0x2E: case 0x36: case 0x3E:
+        case 0x46: case 0x4E: case 0x56: case 0x5E:
+        case 0x66: case 0x6E: case 0x76: case 0x7E:
+        case 0xC6: case 0xCE: case 0xD6: case 0xDE:
+        case 0xE6: case 0xEE: case 0xF6: case 0xFE:
+            flags |= TimingReadModifyWrite; break;
         default: break;
     }
     if (opcode == 0x00u || opcode == 0x02u) flags |= TimingNativeInterrupt;

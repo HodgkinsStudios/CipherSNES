@@ -1,6 +1,6 @@
 # CipherSNES — Unresolved game ROMs
 
-**v0.3.1 candidate · CP034 recorded evidence: 3 FAIL, 18 UNVERIFIED.** These are exact archive entries, not claims of bad dumps. Wait patterns are observations, not established causes. See [current register](COMPATIBILITY_CURRENT.md) for hashes and evidence provenance.
+**v0.3.2 local development · CP046 carried-forward CP034 verdicts: 3 FAIL, 18 UNVERIFIED.** These are exact archive entries, not claims of bad dumps. Wait patterns are observations, not established causes. See [current register](COMPATIBILITY_CURRENT.md) for hashes and evidence provenance.
 
 ## FAIL
 
@@ -34,3 +34,7 @@
 | 929 | Wayne Gretzky and the NHLPA All-Stars (USA).sfc | Time Warner logo then black; CPU WRAM loop. |
 
 Two conditional PowerFest passes (#592 and #593) require the four-chip manifest. Firearm prototype (#248) and standalone PowerFest Kart (#594) have title-screen PASS with later rendering defects. Do not infer full-game playability.
+
+CP038 paired short execution probes do not establish any new milestones; see [CP038 summary](CP038_SUMMARY.md).
+
+CP039: all 24 loadable short game pairs matched; no new title milestone. ST010 still rejects without firmware. See [CP039 summary](CP039_SUMMARY.md).

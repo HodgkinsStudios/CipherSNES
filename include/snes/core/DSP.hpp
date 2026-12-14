@@ -29,7 +29,7 @@ public:
         s16 decoded[16];
         int envelope;
         int envelopeState;
-        int envelopeCounter;
+        int envelopeCounter; // legacy state slot: negative tagged tentative envelope (CP041+)
         bool ended;
     };
 

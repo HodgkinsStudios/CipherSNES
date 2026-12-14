@@ -617,7 +617,7 @@ struct App {
             std::array<std::string,4>{padMappingMode?"Gamepad":"Keyboard","Defaults","Save","Close"}[i],i==2);
     }
     void drawAbout(Rect r){
-        drawText(r.x+unit(24),r.y+unit(55),"CipherSNES  v0.3.1",0xffffff,true);
+        drawText(r.x+unit(24),r.y+unit(55),"CipherSNES  v0.3.2",0xffffff,true);
         const int imageX=r.x+unit(24),imageY=r.y+unit(95);
         drawAboutIcon(imageX,imageY);
         const int textX=imageX+aboutIconW+unit(26);

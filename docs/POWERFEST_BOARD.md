@@ -20,7 +20,7 @@ Hardware references: higan SNES cartridge documentation and MAME SNES cartridge 
 
 ## CP028 extended verification
 
-Original manifest run completed 3600 frames (CP027 baseline). Text-only CP028 intermediate run completed 24000 frames with ordinary controller inputs: chip 1 selected at 643; timer expiry frame 22277; natural scoring chip return frame 22278. No forced switch, and no Kart or baseball transition. At CP028, full tournament, interrupts/electrical timing, save states and physical board comparison remained outstanding; CP030 implements state support below. See `cp028_verification/pf_long.log`. The later CP028 SRAM fallback is not applicable to the explicit PowerFest board.
+Original manifest run completed 3600 frames (CP027 baseline). Text-only CP028 intermediate run completed 24000 frames with ordinary controller inputs: chip 1 selected at 643; timer expiry frame 22277; natural scoring chip return frame 22278. No forced switch, and no Kart or baseball transition. At CP028, full tournament, interrupts/electrical timing, save states and physical board comparison remained outstanding; CP030 implements state support below. See `cp028_verification/pf_long.log` in the private checkpoint. The later CP028 SRAM fallback is not applicable to the explicit PowerFest board.
 
 ## CP030 state support (supersedes CP027 state limitation)
 

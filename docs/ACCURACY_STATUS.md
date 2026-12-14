@@ -45,7 +45,7 @@ Verdict coverage: **153/219 (69.86%)**; unique-hash coverage: **133/190 (70.00%)
 **Source checkpoint CP004 SHA-256:** `e900baa4a27962a9926ba1f697565df41650189219f946ea8c51d6935571960f`
 **Frozen baseline CSV SHA-256:** `9e128bb6b529176dbcd232f2f971ae0919b2196df0f6f12e2e84fec2045d6c47`
 
-**Recorded source:** [CP004 checkpoint](https://drive.google.com/drive/folders/1RXmI5-fUJFwXdWA7yKNoAJ_Gjc_fkQ0B). **Documentation checkpoint:** [CP005](https://drive.google.com/drive/folders/12ae5PZT54ufGxIi68Kw9jlSUkbarMfDC).
+**Recorded source:** CP004 checkpoint (private checkpoint). **Documentation checkpoint:** CP005 (private checkpoint).
 
 Evidence in the source tree: [complete CSV](baseline/TEST_ROM_BASELINE.csv), [JSON](baseline/TEST_ROM_BASELINE.json), [CP004 report and evidence references](CP004_ACCURACY_ARCHIVE.md), [CP003 archive](CP003_ACCURACY_ARCHIVE.md), and earlier archived reports. The full CSV retains the execution observations and oracle rationale for every entry.
 

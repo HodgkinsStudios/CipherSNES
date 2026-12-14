@@ -130,6 +130,13 @@ void CPU65816::writeM(u32 address, u16 value) {
     write8(address, static_cast<u8>(value));
     write8((address + 1u) & 0xFFFFFFu, static_cast<u8>(value >> 8));
 }
+// RMW has an internal cycle after sampling memory. In 16-bit mode the
+// high result byte is written first, unlike ordinary stores.
+void CPU65816::writeModifiedM(u32 address, u16 value) {
+    if (bus_) bus_->idle();
+    if (!m8()) write8((address + 1u) & 0xFFFFFFu, static_cast<u8>(value >> 8));
+    write8(address, static_cast<u8>(value));
+}
 void CPU65816::writeMLong(u32 address, u16 value) {
     if (m8()) write8(address, static_cast<u8>(value));
     else {
@@ -210,8 +217,7 @@ u32 CPU65816::addrDpIndirectY() {
     indexedPageCrossed_ = (base & 0xFF00u) != (sum & 0xFF00u);
     const auto timing = opcodeTiming(currentOpcode_);
     if (bus_ && (timing.flags & TimingIndexed)) {
-        if (timing.flags & TimingIndexedWrite) bus_->idle();
-        if (!x8() || (!(timing.flags & TimingIndexedWrite) && indexedPageCrossed_)) bus_->idle();
+        if ((timing.flags & TimingIndexedWrite) || !x8() || indexedPageCrossed_) bus_->idle();
     }
     // Indexed data addressing adds to a 24-bit effective address, carrying
     // into the next data bank instead of wrapping back within the DBR.
@@ -223,10 +229,16 @@ u32 CPU65816::addrDpLong() {
     return read24(pointer);
 }
 u32 CPU65816::addrDpLongY() { return (addrDpLong() + (x8() ? (y_ & 0xFFu) : y_)) & 0xFFFFFFu; }
-u32 CPU65816::addrStackRelative() { return static_cast<u16>(s_ + fetch8()); }
+u32 CPU65816::addrStackRelative() {
+    const u16 address = static_cast<u16>(s_ + fetch8());
+    if (bus_) bus_->idle();
+    return address;
+}
 u32 CPU65816::addrStackIndirectY() {
     const u16 pointer = static_cast<u16>(s_ + fetch8());
+    if (bus_) bus_->idle();
     const u16 base = read16(pointer);
+    if (bus_) bus_->idle();
     const u32 sum = static_cast<u32>(base) + (x8() ? (y_ & 0xFFu) : y_);
     return ((static_cast<u32>(dbr_) << 16) + sum) & 0xFFFFFFu;
 }
@@ -237,8 +249,7 @@ u32 CPU65816::addrAbsX() {
     indexedPageCrossed_ = (base & 0xFF00u) != (sum & 0xFF00u);
     const auto timing = opcodeTiming(currentOpcode_);
     if (bus_ && (timing.flags & TimingIndexed)) {
-        if (timing.flags & TimingIndexedWrite) bus_->idle();
-        if (!x8() || (!(timing.flags & TimingIndexedWrite) && indexedPageCrossed_)) bus_->idle();
+        if ((timing.flags & TimingIndexedWrite) || !x8() || indexedPageCrossed_) bus_->idle();
     }
     return ((static_cast<u32>(dbr_) << 16) + sum) & 0xFFFFFFu;
 }
@@ -248,8 +259,7 @@ u32 CPU65816::addrAbsY() {
     indexedPageCrossed_ = (base & 0xFF00u) != (sum & 0xFF00u);
     const auto timing = opcodeTiming(currentOpcode_);
     if (bus_ && (timing.flags & TimingIndexed)) {
-        if (timing.flags & TimingIndexedWrite) bus_->idle();
-        if (!x8() || (!(timing.flags & TimingIndexedWrite) && indexedPageCrossed_)) bus_->idle();
+        if ((timing.flags & TimingIndexedWrite) || !x8() || indexedPageCrossed_) bus_->idle();
     }
     return ((static_cast<u32>(dbr_) << 16) + sum) & 0xFFFFFFu;
 }
@@ -321,6 +331,13 @@ void CPU65816::interrupt(u16 vector, bool software) {
     waiting_ = false;
     lastInterruptVector_ = vector;
     lastInterruptSourcePc_ = (static_cast<u32>(pbr_) << 16) | pc_;
+    // Hardware entry discards a program fetch without advancing PC, then
+    // performs an internal cycle before stacking the return address.
+    // BRK/COP already fetched their opcode and signature byte.
+    if (!software) {
+        read8((static_cast<u32>(pbr_) << 16) | pc_);
+        if (bus_) bus_->idle();
+    }
     if (!emulationMode_) push8(pbr_);
     push16(pc_);
     u8 pushed = p_;
@@ -513,18 +530,39 @@ unsigned CPU65816::step() {
     branchPageCrossed_ = false;
     indexedPageCrossed_ = false;
 
+    // For two-cycle implied/accumulator operations the internal final
+    // cycle becomes a discarded read at the *next* program address when
+    // an interrupt is already eligible. Unlike the following interrupt
+    // entry's separate discarded fetch, this belongs to the instruction.
+    // Keep the ordinary deferred idle path when no interrupt is eligible.
+    if (bus_ && (nmiPending_ || (irqPending_ && !flag(IrqDisable)))) {
+        switch (opcode) {
+            case 0x0A: case 0x18: case 0x1A: case 0x1B:
+            case 0x2A: case 0x38: case 0x3A: case 0x3B:
+            case 0x4A: case 0x58: case 0x5B: case 0x6A:
+            case 0x78: case 0x7B: case 0x88: case 0x8A:
+            case 0x98: case 0x9A: case 0x9B: case 0xA8:
+            case 0xAA: case 0xB8: case 0xBA: case 0xBB:
+            case 0xC8: case 0xCA: case 0xD8: case 0xE8:
+            case 0xEA: case 0xF8: case 0xFB:
+                read8((static_cast<u32>(pbr_) << 16) | pc_);
+                break;
+            default: break;
+        }
+    }
+
 #define READ_OP(method, operation) do { address = method(); operation(readM(address)); used = 4; } while (0)
 #define READ_LONG_OP(method, operation) do { address = method(); operation(readMLong(address)); used = 4; } while (0)
 #define WRITE_A(method) do { address = method(); writeM(address, a_); used = 4; } while (0)
 #define WRITE_A_LONG(method) do { address = method(); writeMLong(address, a_); used = 4; } while (0)
-#define MODIFY_M(method, operation) do { address = method(); value = readM(address); value = operation(value, m8()); writeM(address, value); used = 6; } while (0)
+#define MODIFY_M(method, operation) do { address = method(); value = readM(address); value = operation(value, m8()); writeModifiedM(address, value); used = 6; } while (0)
 
     switch (opcode) {
         case 0x00: fetch8(); interrupt(emulationMode_ ? 0x00FFFEu : 0x00FFE6u, true); used = 8; break;
         case 0x01: READ_OP(addrDpIndirectX, opOra); break;
         case 0x02: fetch8(); interrupt(emulationMode_ ? 0x00FFF4u : 0x00FFE4u, true); used = 8; break;
         case 0x03: READ_OP(addrStackRelative, opOra); break;
-        case 0x04: address=addrDp(); value=readM(address); setFlag(Zero,(value&a_&(mEight?0xFFu:0xFFFFu))==0); writeM(address,static_cast<u16>(value|a_)); used=5; break;
+        case 0x04: address=addrDp(); value=readM(address); setFlag(Zero,(value&a_&(mEight?0xFFu:0xFFFFu))==0); writeModifiedM(address,static_cast<u16>(value|a_)); used=5; break;
         case 0x05: READ_OP(addrDp, opOra); break;
         case 0x06: MODIFY_M(addrDp, opAsl); break;
         case 0x07: READ_LONG_OP(addrDpLong, opOra); break;
@@ -532,7 +570,7 @@ unsigned CPU65816::step() {
         case 0x09: opOra(mEight ? fetch8() : fetch16()); used=2+(mEight?0:1); break;
         case 0x0A: value=opAsl(a_,mEight); if(mEight)a_=static_cast<u16>((a_&0xFF00u)|(value&0xFFu));else a_=value; break;
         case 0x0B: push16Linear(d_); used=4; break;
-        case 0x0C: address=addrAbs(); value=readM(address); setFlag(Zero,(value&a_&(mEight?0xFFu:0xFFFFu))==0); writeM(address,static_cast<u16>(value|a_)); used=6; break;
+        case 0x0C: address=addrAbs(); value=readM(address); setFlag(Zero,(value&a_&(mEight?0xFFu:0xFFFFu))==0); writeModifiedM(address,static_cast<u16>(value|a_)); used=6; break;
         case 0x0D: READ_OP(addrAbs, opOra); break;
         case 0x0E: MODIFY_M(addrAbs, opAsl); break;
         case 0x0F: READ_LONG_OP(addrLong, opOra); break;
@@ -540,7 +578,7 @@ unsigned CPU65816::step() {
         case 0x11: READ_OP(addrDpIndirectY, opOra); break;
         case 0x12: READ_OP(addrDpIndirect, opOra); break;
         case 0x13: READ_OP(addrStackIndirectY, opOra); break;
-        case 0x14: address=addrDp(); value=readM(address); setFlag(Zero,(value&a_&(mEight?0xFFu:0xFFFFu))==0); writeM(address,static_cast<u16>(value&~a_)); used=5; break;
+        case 0x14: address=addrDp(); value=readM(address); setFlag(Zero,(value&a_&(mEight?0xFFu:0xFFFFu))==0); writeModifiedM(address,static_cast<u16>(value&~a_)); used=5; break;
         case 0x15: READ_OP(addrDpX, opOra); break;
         case 0x16: MODIFY_M(addrDpX, opAsl); break;
         case 0x17: READ_LONG_OP(addrDpLongY, opOra); break;
@@ -548,7 +586,7 @@ unsigned CPU65816::step() {
         case 0x19: READ_OP(addrAbsY, opOra); break;
         case 0x1A: value=opInc(a_,mEight); if(mEight)a_=static_cast<u16>((a_&0xFF00u)|(value&0xFFu));else a_=value; break;
         case 0x1B: s_=a_; if(emulationMode_)s_=static_cast<u16>(0x0100u|(s_&0xFFu)); break;
-        case 0x1C: address=addrAbs(); value=readM(address); setFlag(Zero,(value&a_&(mEight?0xFFu:0xFFFFu))==0); writeM(address,static_cast<u16>(value&~a_)); used=6; break;
+        case 0x1C: address=addrAbs(); value=readM(address); setFlag(Zero,(value&a_&(mEight?0xFFu:0xFFFFu))==0); writeModifiedM(address,static_cast<u16>(value&~a_)); used=6; break;
         case 0x1D: READ_OP(addrAbsX, opOra); break;
         case 0x1E: MODIFY_M(addrAbsX, opAsl); break;
         case 0x1F: READ_LONG_OP(addrLongX, opOra); break;
@@ -602,7 +640,7 @@ unsigned CPU65816::step() {
         case 0x3E: MODIFY_M(addrAbsX, opRol); break;
         case 0x3F: READ_LONG_OP(addrLongX, opAnd); break;
 
-        case 0x40: setP(pull8()); pc_=pull16(); if(!emulationMode_)pbr_=pull8(); used=7; break;
+        case 0x40: if (bus_) { bus_->idle(); bus_->idle(); } setP(pull8()); pc_=pull16(); if(!emulationMode_)pbr_=pull8(); used=7; break;
         case 0x41: READ_OP(addrDpIndirectX, opEor); break;
         case 0x42: fetch8(); break;
         case 0x43: READ_OP(addrStackRelative, opEor); break;
@@ -843,11 +881,12 @@ unsigned CPU65816::step() {
     // captured before the instruction because REP/SEP/XCE may change them.
     used = timing.baseCycles;
     if ((timing.flags & TimingAccumulatorWidth) && !mEight) ++used;
+    if ((timing.flags & TimingReadModifyWrite) && !mEight) ++used;
     if ((timing.flags & TimingIndexWidth) && !xEight) ++used;
     if ((timing.flags & TimingDirectPage) && (d_ & 0x00FFu) != 0u) ++used;
     if (timing.flags & TimingIndexed) {
         const bool writeHasBasePenalty = (timing.flags & TimingIndexedWrite) != 0;
-        if (!xEight || (!writeHasBasePenalty && indexedPageCrossed_)) ++used;
+        if (!writeHasBasePenalty && (!xEight || indexedPageCrossed_)) ++used;
     }
     if ((timing.flags & TimingBranch) && branchTaken_) {
         ++used;
@@ -862,7 +901,8 @@ unsigned CPU65816::step() {
 
 void CPU65816::requestNmi() { nmiPending_ = true; }
 void CPU65816::setInstructionIrqPollEnabled(bool enabled) { instructionIrqPollEnabled_ = enabled; }
-void CPU65816::latchInstructionIrqPoll(bool asserted) { sampledInstructionIrq_ = asserted && !flag(IrqDisable); }
+void CPU65816::latchInstructionIrqPoll(bool asserted) { latchInstructionIrqPoll(asserted, flag(IrqDisable)); }
+void CPU65816::latchInstructionIrqPoll(bool asserted, bool interruptMasked) { sampledInstructionIrq_ = asserted && !interruptMasked; }
 bool CPU65816::latchedInstructionIrqPending() const { return sampledInstructionIrq_; }
 void CPU65816::setInstructionNmiPollEnabled(bool enabled) { instructionNmiPollEnabled_ = enabled; }
 void CPU65816::latchInstructionNmiPoll(bool asserted) { sampledInstructionNmi_ = asserted; }

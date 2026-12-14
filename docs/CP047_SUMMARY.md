@@ -1,0 +1,14 @@
+# CP047 — CipherSNES v0.3.2 release preparation
+
+Parent strictly CP046: 10,677,781 bytes, SHA-256 `74bea6581b311014dcc193226b6d40ea9898c92ba8a5061ef6d1df5bd6b83275`. Matched supplied manifest and ZIP integrity verified before clean extraction. User authorized local version bump, documentation and cleanup; no GitHub access, modification, tag, workflow dispatch or publication.
+
+## Changes
+
+- Version 0.3.2 in CMake, all three frontend About displays, package and AppStream metadata, branding and release verification. Preserve v24/v25 state formats and CSNTAS1 movies; hardware/API source, tests and artwork byte-identical to CP046.
+- Refreshed README, changelog, release notes, docs index, user/developer guides, current registers, problem ROMs, hardware register, platform and release/evidence policies. Corrected stale CP034 validator expectations; verify every current ledger ID/name/hash/previous/current status, unresolved queues, count of unique failed hashes, release metadata and workflow gate. 130 PASS / 24 FAIL / 65 UNVERIFIED of 219 diagnostics (59.36%); 965 PASS / 3 FAIL / 18 UNVERIFIED of 986 commercial entries (97.87%). Eight diagnostic entries promoted since v0.3.1 (seven FAIL and one UNVERIFIED to PASS). No CP047 ROM tests or new verdicts.
+- Replaced obsolete automatic-push v0.3.1 workflow with main-only manual v0.3.2 prerelease workflow, `publish` defaults false, tag/release overwrite prohibited. CI still builds all native Linux frontends and validates CTests and desktop smoke before publishing. Actual publication requires separate authorization.
+- Clean public export keeps source, all regression fixtures, current/frozen ledgers, public guides, historical summaries, selected text evidence, approved ROM-free artwork and licensing. Excludes private handoff, old development probes, raw logs/captures, firmware, ROMs, saves and build products; historical private Drive URLs removed only from public derivatives. Full private archive retains original historical evidence, all tools and checkpoint rules. Prior source workflow remains recoverable from verified CP046.
+
+## Verification
+
+Fresh local Linux Release build from the clean export, static/shared core, primary SDL2 desktop, optional X11 and picker: PASS. All 22 CTests PASS. Isolated Xvfb event smoke PASS: bindings, state save/load, screenshot, stereo AVI 32 kHz and TAS record/replay 47 frames. Native Debian package staged and metadata verified (0.3.2, amd64); this was built on Debian 13, not certified for Ubuntu 24.04. GTK dev headers absent locally; Ubuntu CI with GTK and physical controller/audio/desktop testing remain outstanding. Public source audit, branding and all 1,205 current ledger rows verified. See [verification record](cp047_verification/VERIFICATION.txt). No full commercial or diagnostic retest; CP046 results carried forward. No GitHub operation. Full hardware completion scope remains open.

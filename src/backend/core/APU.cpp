@@ -63,7 +63,7 @@ void APU::reset() {
 
 // Debug trace is disabled in production, bounded (never grows with gameplay),
 // and excluded from save states. Phases expose CURRENT timing limitations:
-// idle clocks are aggregated after bus transactions, not interleaved.
+// some idle clocks are interleaved; unmodelled phases remain aggregated.
 void APU::enableBusTrace(bool enable, unsigned capacity) {
     traceEnabled_ = enable && capacity != 0;
     traceCapacity_ = traceEnabled_ ? std::min(capacity, 100000u) : 0;
@@ -135,8 +135,8 @@ void APU::stepCycles(unsigned cycles) {
         const unsigned used = spc700_.step();
         spcInstructionActive_ = false;
         const unsigned safeUsed = used ? used : 1u;
-        // An instruction's remaining internal/idle clocks are charged
-        // after its bus transactions. See CP20 timing limitations.
+        // Charge any still-unmodelled internal/idle clocks after the explicit
+        // bus and internal phases. See CP038 timing limitations.
         const unsigned remaining = safeUsed > spcBusCycles_ ? safeUsed - spcBusCycles_ : 0u;
         const u64 idleBefore = cycles_;
         advanceSpcCpuCycles(remaining, BusDomain::Internal);

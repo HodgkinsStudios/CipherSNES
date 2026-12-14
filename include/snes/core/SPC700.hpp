@@ -47,14 +47,15 @@ public:
 private:
     u8 read(u16 address, bool operand = false);
     void write(u16 address, u8 value);
+    void idle(unsigned count = 1);
     void movWrite(u16 address, u8 value);
     u8 fetch8();
     u16 fetch16();
     u16 dpAddress(u8 offset) const;
-    u16 dpXAddress(u8 offset) const;
-    u16 dpYAddress(u8 offset) const;
+    u16 dpXAddress(u8 offset);
+    u16 dpYAddress(u8 offset);
     u16 read16(u16 address);
-    u16 read16Dp(u8 offset);
+    u16 read16Dp(u8 offset, bool interposeIdle = false);
     void write16Dp(u8 offset, u16 value);
     void push(u8 value);
     u8 pull();

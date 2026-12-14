@@ -1,5 +1,67 @@
 # Changelog
 
+## v0.3.2 — prepared release candidate (CP047)
+
+- Consolidates CP038–CP046 hardware improvements listed below; 130/24/65 diagnostic entries and 965/3/18 commercial entries (cumulative).
+- Updates version metadata, release documentation and clean public source export; no new emulation behavior or ROM verdicts.
+- Preserves v24/v25 states, CSNTAS1 movies, all 22 CTests and the redesigned desktop. Publication not authorized.
+
+### Development CP046 — HDMA descriptor and transfer phases
+
+- Separate data and descriptor passes, perform discarded descriptor reads, decrement full eight-bit counter, sample HDMA reads midway and write at end of eight-clock slot.
+- Four exact HDMA timing entries improve 13 -> 12/32 mismatching words; MDR first H improves one dot. Both diagnostic types remain FAIL. All 22 CTests, thirteen PASS controls retained.
+- No version, layout, frontend or GitHub changes. See `docs/CP046_SUMMARY.md`.
+
+### Development CP045 — DSP output envelope and register latches
+
+- Apply the previous envelope to the current voice output; calculate the next envelope after publishing ENVX/OUTX. Read external latches instead of live ENVX.
+- Expanded envelope and v24/v25 state fixtures; 22/22 CTests. 17 paired probes retain CP044 framebuffer/CPU endpoints; no new ROM verdicts.
+- Reject unsuccessful WRAM refresh/ALU experiments; see `docs/CP045_SUMMARY.md`. No version, state-layout, frontend or GitHub changes.
+
+### Development CP044 — IRQB bus polling and discarded instruction reads
+
+- Correct IRQ admission when hardware interrupt stack writes affect CPU MMIO, final bus-slot IRQ sampling, and implied instruction discarded reads for pending interrupts.
+- Both exact IRQB entries now pass all five subtests. Diagnostics 130 PASS / 24 FAIL / 65 UNVERIFIED; IRQ SRAM mismatches 1617 -> 1562, still FAIL.
+- Extended IRQ mask and interrupt-entry regressions, all 22 CTests pass. No version, save-state format, frontend or commercial verdict change; no GitHub writes. See `docs/CP044_SUMMARY.md`.
+
+### Development CP043 — Hardware interrupt entry and RTI phases
+
+- Perform hardware IRQ/NMI discarded opcode read and internal cycle before stacking; RTI idles before stack pulls.
+- New failing-before/passing-after interrupt entry regression; 22/22 CTests. IRQB first three stages pass, NMI table mismatches 1382 -> 533; no new whole-ROM verdicts.
+- Preserve v0.3.1, v24/v25 state layout, frontend and historical records. See `docs/CP043_SUMMARY.md`.
+
+### Development CP042 — CPU memory phases and IRQ mask polling
+
+- Fix indexed store/RMW timing, stack-relative operand phases and 16-bit high-first RMW writes.
+- Sample the previous I mask during CLI, SEI, REP, SEP and PLP final-cycle IRQ polling; RTI uses restored status.
+- Four IRQ demo diagnostic entries (two distinct hashes) now reach verified terminal PASS; 128/26/65 diagnostic ledger. 21/21 CTests. See `docs/CP042_SUMMARY.md`.
+- Preserve v0.3.1, frontend, state layout and prior evidence. No GitHub writes.
+
+### Development CP041 — DSP hidden envelope and SA-1 host open bus
+
+- Correct bent-increase GAIN use of the prior tentative envelope; preserve v24/v25 layout with tagged latch in existing counter field and legacy fallback.
+- Correct main CPU SA-1 MMIO reads ($2300 readable, other window addresses open bus).
+- 19/19 CTests, five exact PASS controls, all 21 unique failed images exercised. No new full diagnostic passes; #86 unconditional failure branch documented; #87 envelope rates unchanged.
+- See `docs/CP041_SUMMARY.md`.
+
+### Development CP040 — S-DSP echo and envelope transitions
+
+- Correct echo FIR chronology, signed arithmetic, voice accumulation and echo writeback; correct GAIN and ADSR envelope mode transitions.
+- Two new failing-before/passing-after CTests; 16/16. #87 advances beyond echo and GAIN transition tests to envelope rates, remains FAIL. Four passing SPC controls reproduce prior framebuffer hashes. No verdict change.
+- Preserve frontend, v24/v25 state layout and v0.3.1. See `docs/CP040_SUMMARY.md`.
+
+### Development CP039 — SPC700 memory and control timing
+
+- Correct duplicate bit-operation reads, AND1 timing, TSET/TCLR readback, branch and stack sequencing, indexed-pointer phases and implied indirect dummy reads.
+- Blargg memory-access and SMP diagnostics reach explicit PASSED TESTS; 124 PASS / 30 FAIL / 65 UNVERIFIED. 14/14 CTests; commercial verdicts unchanged.
+- Preserve frontend, v24/v25 state layout and published version. See `docs/CP039_SUMMARY.md`.
+
+### Development CP038 — SPC700 data-access timing
+
+- Correct auto-increment store, selected indexed and indirect accesses, indirect ALU source ordering and word reads. Preserve nominal cycle totals and state layouts.
+- New regression fails CP037 and passes CP038; 13/13 CTests. Exact ROM hashes and paired execution evidence recorded, no game or diagnostic verdict change.
+- No version bump or GitHub changes. See `docs/CP038_SUMMARY.md`.
+
 ## v0.3.1 — frontend modernization (CP036 candidate)
 
 - CipherNES-style six-menu desktop, theme system, optional Cairo typography, status bar, seven-category Preferences and controller/hotkey panels.

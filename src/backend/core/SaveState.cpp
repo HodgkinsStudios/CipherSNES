@@ -814,6 +814,7 @@ bool SaveStateManager::loadPayload(System& system, std::istream& in, std::stream
     }
     sch.cpuDmaWriteDuringInstruction_ = false;
     sch.nmiBusPollSample_ = false;
+    sch.irqBusPollSample_ = false;
     c.instructionNmiPollEnabled_ = true;
     sch.irqPolledOnWrite_ = false;
 

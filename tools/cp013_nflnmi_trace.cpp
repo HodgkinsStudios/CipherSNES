@@ -1,5 +1,0 @@
-#include <snes/core/System.hpp>
-#include <iostream>
-int main(int argc,char**argv){snes::System s;std::string e;if(!s.loadCartridge(argv[1],e,true,"/tmp/cp013-saves/pc"))return 3;unsigned n=0,entered=0;for(unsigned i=0;i<1400000;++i){if(!s.stepInstruction())return 4;auto &c=s.cpu();if(!entered && c.pbr()==0xb1&&c.pc()==0x8209){entered=1;std::cout<<"FIRST_PC "<<std::dec<<i<<" FRAME "<<s.ppu().frameNumber()<<" LINE "<<s.ppu().scanline()<<"\n";}
-if(entered && (c.pbr()!=0xb1 || (c.pc()!=0x8209&&c.pc()!=0x820c))&&n++<300)std::cout<<std::dec<<s.ppu().frameNumber()<<' '<<s.ppu().scanline()<<' '<<s.ppu().masterClock()<<' '<<std::hex<<unsigned(c.pbr())<<':'<<c.pc()<<" A="<<c.a()<<" X="<<c.x()<<" S="<<c.s()<<" D="<<c.d()<<" DB="<<unsigned(c.dbr())<<" P="<<unsigned(c.p())<<" NMI="<<c.nmiPending()<<" LAST="<<c.lastInterruptVector()<<" R0100="<<unsigned(s.memory().wram()[0x100])<<' '<<unsigned(s.memory().wram()[0x101])<<' '<<unsigned(s.memory().wram()[0x102])<<' '<<unsigned(s.memory().wram()[0x103])<<" 166a="<<unsigned(s.memory().wram()[0x166a])<<'\n';
-if(n>=300)return 0; }return 0;}

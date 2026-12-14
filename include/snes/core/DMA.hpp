@@ -50,7 +50,7 @@ private:
     void transferChannel(unsigned index);
     bool reloadHdmaLineCounter(Channel& channel);
     void transferHdmaChannel(unsigned index, Channel& channel);
-    void transferByte(u32 aAddress, u32 bAddress, bool reverse);
+    void transferByte(u32 aAddress, u32 bAddress, bool reverse, bool hdmaSlot = false);
     static bool validAAddress(u32 address);
     static bool wramPortConflict(u32 aAddress, u32 bAddress);
     static unsigned bOffset(u8 mode, unsigned index);
