@@ -1,6 +1,10 @@
-# CipherSNES — User guide (v0.3.2 candidate)
+# CipherSNES — User guide
 
 [Back to README](../README.md) · [Install/build](PLATFORMS.md) · [Frontend design](UI_UPGRADE_CP036.md)
+
+Applies to the v0.3.2 prerelease candidate.
+
+## Opening a game
 
 Open a legally obtained raw SNES cartridge or supported ZIP through File → Open ROM or drag-and-drop. Region and cartridge hardware are detected automatically. No ROMs or firmware are bundled.
 
