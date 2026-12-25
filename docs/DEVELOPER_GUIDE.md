@@ -11,7 +11,7 @@ CipherSNES is a C++17 SNES/Super Famicom emulator built around a reusable emulat
 | `include/snes/` and `src/backend/core/` | CPU, PPU, SPC700, DSP, memory/bus, DMA, cartridges, enhancements, save states and system emulation |
 | `src/backend/util/` | Backend support utilities |
 | `include/CipherSNES/` and `src/core/` | Host-facing core API and helpers |
-| `src/desktop/` | Primary CipherNES-style SDL2 desktop and Linux chooser |
+| `src/desktop/` | Primary SDL2 desktop and Linux file chooser |
 | `src/frontend_x11.cpp` | Optional legacy Linux X11/XWayland frontend |
 | `src/frontend_native_picker.cpp` | Linux native file-picker helper |
 | `src/frontend/` | Optional Linux GTK3/SDL2 frontend |
