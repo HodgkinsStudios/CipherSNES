@@ -1,6 +1,10 @@
-# CipherSNES — Game compatibility working results
+# CipherSNES — Game compatibility
 
 **Version 0.3.2 release candidate · CP047 (core evidence through CP046) · cumulative verdicts · 2026-12-13 · Native Linux**
+
+## Scope and results
+
+The collection contains 986 ROM entries representing 981 unique SHA-256 hashes. It is not exhaustive; additional releases and revisions may remain untested. Results are cumulative and describe startup compatibility only.
 
 Frozen historical baseline: [COMPATIBILITY_STATUS.md](COMPATIBILITY_STATUS.md). CP033 idle retests promoted two titles. CP034 targeted traces and SPC bus correction did not resolve five retested stalls. Two PowerFest passes (#592 scoring and #593 Lost Levels) remain conditional on the explicit four-chip `.pf94` configuration; not standalone passes. Firearm prototype (#248) and standalone PowerFest Kart (#594) have later graphics defects. PASS is title/menu or equivalent, not full gameplay. No full final-core sweep. See [remaining problems](PROBLEM_ROMS.md).
 
@@ -15,6 +19,8 @@ Full evidence: [CP046 CSV](cp046_verification/COMPATIBILITY_CURRENT.csv). See [C
 CP045: DSP output envelope/register ordering corrected; no new whole-ROM verdicts. See [CP045 summary](CP045_SUMMARY.md).
 
 CP046: HDMA descriptor sequencing, counter and within-slot phases corrected; no new whole-ROM verdicts. See [CP046 summary](CP046_SUMMARY.md).
+
+## Game ROM register
 
 | ID | ROM name | SHA-256 | Previous | Current | Evidence scope |
 |---|---|---|---|---|---|---|
