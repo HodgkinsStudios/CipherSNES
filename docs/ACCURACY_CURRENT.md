@@ -1,6 +1,10 @@
-# CipherSNES — Diagnostic accuracy working results
+# CipherSNES — Diagnostic accuracy
 
 **Version 0.3.2 release candidate · CP047 (core evidence through CP046) · cumulative verdicts · 2026-12-13 · Native Linux**
+
+## Scope and results
+
+This register covers 219 diagnostic file entries representing 190 unique SHA-256 hashes. Results are cumulative and do not measure the percentage of hardware accurately emulated. PASS and FAIL require supporting diagnostic evidence; UNVERIFIED indicates insufficient evidence.
 
 Frozen historical baseline: [ACCURACY_STATUS.md](ACCURACY_STATUS.md). In CP039 two diagnostic entries promoted to PASS: #88 and #89, based on explicit terminal test success. Other verdicts inherited. CP042 promotes four IRQ demo entries (two unique hashes); 21 synthetic CTests passed. CP043 preserves all verdicts, improves IRQ/NMI entry and RTI timing; 22 CTests pass.
 
@@ -17,6 +21,8 @@ See [CP043 summary](CP043_SUMMARY.md) for prior partial IRQ/NMI/IRQB progress. C
 CP045: DSP output envelope/register ordering corrected; no new whole-ROM verdicts. See [CP045 summary](CP045_SUMMARY.md).
 
 CP046: HDMA descriptor sequencing, counter and within-slot phases corrected; no new whole-ROM verdicts. See [CP046 summary](CP046_SUMMARY.md).
+
+## Diagnostic ROM register
 
 | ID | ROM name | SHA-256 | Previous | Current | Evidence scope |
 |---|---|---|---|---|---|---|
