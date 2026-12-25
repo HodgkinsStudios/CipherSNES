@@ -1,8 +1,10 @@
-# Native Ubuntu Linux build
+# CipherSNES — Build and installation
 
 [Back to README](../README.md)
 
 Ubuntu Linux is the sole supported development platform. The primary desktop uses SDL2 loaded at runtime and an optional GTK3 native chooser with typed-path fallback. No Windows, macOS, Flatpak or AppImage targets or distribution recipes are maintained.
+
+## Build from source
 
 ```bash
 sudo apt update
