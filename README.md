@@ -29,7 +29,7 @@ CipherSNES is a Super Nintendo and Super Famicom emulator for Linux written in C
 
 **Source version:** v0.3.2 (prerelease candidate).
 
-**Platform support:** Linux (Ubuntu x86-64).
+**Platform support:** Linux (available), Windows and macOS (coming soon).
 
 ## Desktop experience
 
