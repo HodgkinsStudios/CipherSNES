@@ -38,8 +38,6 @@ Startup compatibility, diagnostic accuracy and full-game playability are distinc
 
 The redesigned SDL2 desktop follows the CipherNES visual system: six menus, System/Light/Dark appearance, antialiased system fonts, a compact optional status bar, seven-category Preferences and tabbed two-port controller configuration. Existing SNES tools remain accessible, including cheats, recording, rewind, TAS and cartridge-specific options. The CP036 frontend redesign left hardware/API files unchanged; CP038–CP046 subsequently improved selected hardware phases without replacing the frontend.
 
-<p align="center"><img src="assets/screenshots/preferences-light.png" width="700" alt="CipherSNES light-mode Preferences screen" /></p>
-
 <p align="center"><em>Historical v0.3.1 desktop capture (unchanged frontend layout) without a game loaded.</em></p>
 
 [Controller configuration](assets/screenshots/controller-small.png) · [Dark appearance](assets/screenshots/preferences-dark.png) · [Frontend guide](docs/UI_UPGRADE_CP036.md) · [Verification record](docs/cp036_verification/VERIFICATION.txt)
